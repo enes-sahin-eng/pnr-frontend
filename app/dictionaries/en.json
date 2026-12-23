@@ -1,0 +1,100 @@
+{
+  "home": {
+    "title": "Welcome to PNR",
+    "product": {
+      "price": "Price"
+    },
+    "errors": {
+      "notFound": "Product Not Found",
+      "server_error": "Server Error"
+    },
+    "products": {
+      "all_products": "All Products",
+      "description": "Discover stylish accessory and hardware options for bag making and design. Explore our collection of high-quality and modern bag accessories.",
+      "collection_title": "Our Collection",
+      "collection_desc": "Discover our handmade exclusive design bags and high-quality accessories. Unique pieces reflecting your style are here.",
+      "default_desc": "Bags and bag accessories.",
+      "inspect": "Inspect",
+      "details": "Details"
+    },
+    "categories": {
+      "title": "Categories",
+      "description": "Discover all the accessories you need for bag making and design. Explore bag yarns, metal accessories, leather and canvas products, zippers, straps, bag bases, kits, and more with high-quality options.",
+      "error": "Category Not Found",
+      "serverError": "Categories could not be loaded. Please try again shortly."
+    },
+    "auth": {
+      "register": {
+        "title": "Sign Up",
+        "fullnamePlaceholder": "Enter your full name",
+        "emailPlaceholder": "Enter your email",
+        "passwordPlaceholder": "Please enter your password",
+        "submitButton": "Sign Up",
+        "successMsg": "Registration successful, redirecting to home page.",
+        "failMsg": "Registration failed, please try again."
+      },
+      "login": {
+        "title": "Login",
+        "emailPlaceholder": "Your email address",
+        "passwordPlaceholder": "Your password",
+        "submitButton": "Login",
+        "successMsg": "Login successful, redirecting to home page.",
+        "failMsg": "Login failed, please check your information."
+      }
+    }
+  },
+  "navbar": {
+    "home": "Home",
+    "categories": "Categories",
+    "products": "All Products",
+    "customizer": "Design Workshop",
+    "cart": "Cart"
+  },
+  "slider": [
+    {
+      "subtitle": "New Collection",
+      "title": "A New Definition of Elegance",
+      "description": "Discover our luxury bag collection where premium genuine leather meets unique craftsmanship.",
+      "button": "Explore Collection",
+      "link": "products"
+    },
+    {
+      "subtitle": "Create Your Signature",
+      "title": "Design Workshop",
+      "description": "Select a base that suits your taste and adorn it with luxury accessories. Create a design uniquely yours.",
+      "button": "Start Designing",
+      "link": "customizer"
+    },
+    {
+      "subtitle": "Handmade Elegance",
+      "title": "Premium Details",
+      "description": "Complete your elegance with our bags, each stitch holding mastery and perfection.",
+      "button": "Discover",
+      "link": "products"
+    }
+  ],
+  "values": {
+    "shipping_title": "Free Shipping",
+    "shipping_desc": "Free and insured delivery worldwide",
+    "leather_title": "100% Genuine Leather",
+    "leather_desc": "Specially crafted with only the highest quality materials",
+    "secure_title": "Secure Payment",
+    "secure_desc": "100% secure shopping with 256-bit SSL encryption"
+  },
+  "promo": {
+    "title": "You Design, We Craft",
+    "desc": "Enter our design workshop, select your base bag, and add our stylish luxury accessories to create your signature bag. Completely tailored to you.",
+    "button": "Enter Design Workshop"
+  },
+  "customizer": {
+    "page_title": "Design Workshop",
+    "page_desc": "Choose the body, accessories and yarn; your bag takes shape here.",
+    "select_bag": "Select a Bag",
+    "select_bag_desc": "Select a base bag from the right to start designing.",
+    "tabs_bags": "Base Bags",
+    "tabs_accs": "Accessories",
+    "empty_accs": "No accessories found yet.",
+    "total": "Total",
+    "add_to_cart": "Add to Cart"
+  }
+}

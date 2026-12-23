@@ -1,0 +1,100 @@
+{
+  "home": {
+    "title": "PNR Çanta'ya Hoş Geldiniz",
+    "product": {
+      "price": "Fiyat"
+    },
+    "errors": {
+      "notFound": "Ürün Bulunamadı",
+      "server_error": "Sunucu Hatası"
+    },
+    "products": {
+      "all_products": "Tüm Ürünler",
+      "description": "Çanta tasarımı ve donanımı için şık aksesuar seçeneklerini keşfedin. Kaliteli ve modern tasarımlı çanta aksesuarı koleksiyonumuzu inceleyin.",
+      "collection_title": "Koleksiyonumuz",
+      "collection_desc": "El yapımı özel tasarım çantalar ve yüksek kaliteli aksesuarlarımızı keşfedin. Tarzınızı yansıtacak eşsiz parçalar burada.",
+      "default_desc": "Çanta ve çanta aksesuarı.",
+      "inspect": "İncele",
+      "details": "Detaylar"
+    },
+    "categories": {
+      "title": "Kategoriler",
+      "description": "Çanta yapımı ve tasarımı için ihtiyacınız olan tüm aksesuarları keşfedin. Çanta ipleri, metal aksesuarlar, deri ve kanvas ürünler, fermuarlar, askılar, çanta tabanları, kitler ve daha fazlasını kaliteli seçeneklerle inceleyin.",
+      "error": "Kategori Bulunamadı",
+      "serverError": "Kategoriler şu an yüklenemedi. Birazdan tekrar dene."
+    },
+    "auth": {
+      "register": {
+        "title": "Kayıt ol",
+        "fullnamePlaceholder": "İsminizi giriniz",
+        "emailPlaceholder": "Emailinizi giriniz",
+        "passwordPlaceholder": "Şifrenizi girin lütfen",
+        "submitButton": "Kayıt ol",
+        "successMsg": "Kayıt başarılı, ana sayfaya yönlendiriliyorsunuz.",
+        "failMsg": "Kayıt başarılı olamadı lütfen tekrar deneyin."
+      },
+      "login": {
+        "title": "Giriş Yap",
+        "emailPlaceholder": "E-posta adresiniz",
+        "passwordPlaceholder": "Şifreniz",
+        "submitButton": "Giriş Yap",
+        "successMsg": "Giriş başarılı, ana sayfaya yönlendiriliyorsunuz.",
+        "failMsg": "Giriş yapılamadı, bilgileri kontrol edin."
+      }
+    }
+  },
+  "navbar": {
+    "home": "Ana Sayfa",
+    "categories": "Kategoriler",
+    "products": "Tüm Ürünler",
+    "customizer": "Tasarım Atölyesi",
+    "cart": "Sepet"
+  },
+  "slider": [
+    {
+      "subtitle": "Yeni Koleksiyon",
+      "title": "Zarafetin Yeni Tanımı",
+      "description": "Birinci sınıf hakiki deri ve eşsiz el işçiliğinin buluştuğu lüks çanta koleksiyonumuzu keşfedin.",
+      "button": "Koleksiyonu Keşfet",
+      "link": "products"
+    },
+    {
+      "subtitle": "Kendi İmzanı Yarat",
+      "title": "Tasarım Atölyesi",
+      "description": "Zevkinize uygun tabanı seçin, lüks aksesuarlarla donatın. Sadece size özel bir tasarım yaratın.",
+      "button": "Tasarla",
+      "link": "customizer"
+    },
+    {
+      "subtitle": "El Yapımı Zarafet",
+      "title": "Premium Detaylar",
+      "description": "Her bir dikişinde ustalık barındıran çantalarımızla şıklığınızı tamamlayın.",
+      "button": "İncele",
+      "link": "products"
+    }
+  ],
+  "values": {
+    "shipping_title": "Ücretsiz Kargo",
+    "shipping_desc": "Tüm Türkiye'ye ücretsiz ve sigortalı teslimat",
+    "leather_title": "%100 Hakiki Deri",
+    "leather_desc": "Sadece en kaliteli malzemelerle özel üretim",
+    "secure_title": "Güvenli Ödeme",
+    "secure_desc": "256-bit SSL şifreleme ile %100 güvenli alışveriş"
+  },
+  "promo": {
+    "title": "Sen Tasarla, Biz Üretelim",
+    "desc": "Tasarım atölyemize girin, taban çantanızı seçin ve birbirinden şık lüks aksesuarlarımızı ekleyerek kendi imza çantanızı yaratın. Tamamen size özel.",
+    "button": "Tasarım Atölyesine Gir"
+  },
+  "customizer": {
+    "page_title": "Tasarım Atölyesi",
+    "page_desc": "Gövdeyi, aksesuarı ve ipi seç; çantan burada oluşsun.",
+    "select_bag": "Bir Çanta Seçin",
+    "select_bag_desc": "Tasarıma başlamak için sağ taraftan bir taban çanta seçin.",
+    "tabs_bags": "Taban Çantalar",
+    "tabs_accs": "Aksesuarlar",
+    "empty_accs": "Henüz aksesuar bulunmuyor.",
+    "total": "Toplam",
+    "add_to_cart": "Sepete Ekle"
+  }
+}

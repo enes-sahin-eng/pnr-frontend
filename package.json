@@ -1,0 +1,32 @@
+{
+  "name": "front-end",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/copy-ort.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/copy-ort.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test:engine": "node --test app/workshop/engine/engine.test.ts app/workshop/engine/material.test.ts app/workshop/vision/alpha.test.ts app/workshop/vision/background.test.ts app/workshop/vision/refine.test.ts app/workshop/vision/strap.test.ts app/workshop/vision/strand.test.ts app/workshop/vision/pieces.test.ts app/workshop/vision/segmentModel.test.ts",
+    "make:test-bodies": "node scripts/make-test-bodies.mjs"
+  },
+  "dependencies": {
+    "next": "16.2.10",
+    "onnxruntime-web": "1.31.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.10",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
