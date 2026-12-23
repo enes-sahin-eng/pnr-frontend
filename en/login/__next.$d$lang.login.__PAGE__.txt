@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[22016,["/pnr-frontend/_next/static/chunks/3q9e4ms-6e3bv.js"],""]
+3:I[97367,["/pnr-frontend/_next/static/chunks/05-c3ty_6dwfk.js","/pnr-frontend/_next/static/chunks/14mrh2-p_w84d.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","main",null,{"className":"sayfa grid content-center min-h-[70svh]","children":[["$","h1",null,{"className":"sayfa-baslik max-w-[16ch]","children":"This is a preview."}],["$","p",null,{"className":"mt-5 max-w-[46ch] text-lg","children":"Accounts open once the site moves to its own address. You can already try the workshop, browse the products and send your cart on WhatsApp."}],["$","p",null,{"className":"mt-8 flex flex-wrap gap-3","children":[["$","$L2",null,{"href":"/en/customizer","className":"dugme dugme-nar","children":"Enter the workshop"}],["$","$L2",null,{"href":"/en/products","className":"dugme dugme-cizgi text-nar","children":"Browse products"}]]}]]}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"Lv8VgTjzyFiCGGDk6dFrM"}
+5:null

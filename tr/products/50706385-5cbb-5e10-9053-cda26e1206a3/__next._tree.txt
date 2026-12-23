@@ -1,0 +1,6 @@
+:HL["/pnr-frontend/_next/static/chunks/39ow96iie191q.css","style"]
+:HL["/pnr-frontend/_next/static/media/2d85136c4a70e605-s.p.1sk091212cwhe.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/pnr-frontend/_next/static/media/c7f47671e39f7787-s.p.0klc_mi0-5f4_.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/pnr-frontend/_next/static/media/eeb62161d861263b-s.p.1pfc7ngihkd7f.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/pnr-frontend/_next/static/media/f06bf9da926bae75-s.p.2874ccu1_u7jf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"lang","param":{"type":"d","key":"tr","siblings":null},"prefetchHints":16,"slots":{"children":{"name":"products","param":null,"prefetchHints":0,"slots":{"children":{"name":"productId","param":{"type":"d","key":"50706385-5cbb-5e10-9053-cda26e1206a3","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"Lv8VgTjzyFiCGGDk6dFrM"}

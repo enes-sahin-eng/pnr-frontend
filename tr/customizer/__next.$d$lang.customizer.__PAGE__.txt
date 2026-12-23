@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[27786,["/pnr-frontend/_next/static/chunks/3q9e4ms-6e3bv.js","/pnr-frontend/_next/static/chunks/0mrn3868-le4k.js"],"default"]
+3:I[97367,["/pnr-frontend/_next/static/chunks/05-c3ty_6dwfk.js","/pnr-frontend/_next/static/chunks/14mrh2-p_w84d.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","main",null,{"className":"sayfa !pt-6 lg:!pt-10","children":[["$","header",null,{"className":"mb-6 lg:mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-2","children":[["$","h1",null,{"className":"sayfa-baslik","children":"Tasarım Atölyesi"}],["$","p",null,{"className":"max-w-[40ch] text-soluk max-lg:hidden","children":"Gövdeyi, aksesuarı ve ipi seç; çantan burada oluşsun."}]]}],["$","$L2",null,{"lang":"tr"}]]}],[["$","script","script-0",{"src":"/pnr-frontend/_next/static/chunks/0mrn3868-le4k.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"Lv8VgTjzyFiCGGDk6dFrM"}
+5:null
