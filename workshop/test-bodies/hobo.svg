@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PNR atölye TEST gövdesi: Hobo — test çizimi. scripts/make-test-bodies.mjs tarafından üretildi, elle düzenlemeyin. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="777" height="640" viewBox="0 0 777 640">
+  <defs>
+    
+    <pattern id="tex" width="0.36" height="0.36" patternUnits="userSpaceOnUse">
+      <rect width="0.36" height="0.36" fill="#8a7262"/>
+      <circle cx="0.08" cy="0.1" r="0.05" fill="#fff" opacity="0.06"/>
+      <circle cx="0.26" cy="0.24" r="0.06" fill="#000" opacity="0.06"/>
+    </pattern>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="0.5" stop-color="#c79a35"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+    <linearGradient id="vol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="0.12" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.88" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.28"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M3 0 Q18 14 33 0 C35.6 4 36.4 12 34 19 C31 26 24 28 18 28 C12 28 5 26 2 19 C-0.4 12 0.4 4 3 0 Z"/></clipPath>
+  </defs>
+  <g transform="scale(20) translate(1.435 2)">
+    <path d="M3 0 Q18 14 33 0 C35.6 4 36.4 12 34 19 C31 26 24 28 18 28 C12 28 5 26 2 19 C-0.4 12 0.4 4 3 0 Z" fill="url(#tex)"/>
+    <g clip-path="url(#body)">
+      
+      <path d="M12 6.4 Q13 14 11 22 M18 7 Q18 16 18 26 M24 6.4 Q23 14 25 22" fill="none" stroke="#000" stroke-width="0.12" opacity="0.13"/>
+      <path d="M12.3 6.5 Q13.2 14 11.3 22 M24.3 6.5 Q23.3 14 25.3 22" fill="none" stroke="#fff" stroke-width="0.08" opacity="0.1"/>
+      <path d="M4 1.6 Q18 14.6 32 1.6" fill="none" stroke="#b3a399" stroke-width="0.05" stroke-dasharray="0.22 0.14" opacity="0.75"/>
+      <rect x="0.565" y="0" width="34.869" height="28" fill="url(#vol)"/>
+      <rect x="0.565" y="0" width="34.869" height="28" fill="url(#side)"/>
+    </g>
+    <path d="M3 0 Q18 14 33 0 C35.6 4 36.4 12 34 19 C31 26 24 28 18 28 C12 28 5 26 2 19 C-0.4 12 0.4 4 3 0 Z" fill="none" stroke="#4c3f36" stroke-width="0.07" stroke-linejoin="round"/>
+    
+  </g>
+</svg>

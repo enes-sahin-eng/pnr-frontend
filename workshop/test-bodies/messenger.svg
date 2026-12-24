@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PNR atölye TEST gövdesi: Postacı (kapaklı) — test çizimi. scripts/make-test-bodies.mjs tarafından üretildi, elle düzenlemeyin. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <defs>
+    
+    <pattern id="tex" width="0.7" height="0.7" patternUnits="userSpaceOnUse">
+      <rect width="0.7" height="0.7" fill="#4a3427"/>
+      <circle cx="0.15" cy="0.2" r="0.05" fill="#000" opacity="0.07"/>
+      <circle cx="0.5" cy="0.45" r="0.06" fill="#000" opacity="0.06"/>
+      <circle cx="0.32" cy="0.6" r="0.04" fill="#fff" opacity="0.06"/>
+      <circle cx="0.62" cy="0.12" r="0.035" fill="#fff" opacity="0.05"/>
+    </pattern>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="0.5" stop-color="#c79a35"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+    <linearGradient id="vol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="0.12" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.88" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.28"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M1 0 L27 0 Q28 0 28 1 L28 18 Q28 20 26 20 L2 20 Q0 20 0 18 L0 1 Q0 0 1 0 Z"/></clipPath>
+  </defs>
+  <g transform="scale(20) translate(2 2)">
+    <path d="M1 0 L27 0 Q28 0 28 1 L28 18 Q28 20 26 20 L2 20 Q0 20 0 18 L0 1 Q0 0 1 0 Z" fill="url(#tex)"/>
+    <g clip-path="url(#body)">
+      
+      <path d="M0 0.4 L28 0.4 L28 10 Q28 13 25 13 L3 13 Q0 13 0 10 Z" fill="#604c41"/>
+      <path d="M0 13 Q0 13.4 0.5 13.5 L27.5 13.5 Q28 13.4 28 13" fill="#000" opacity="0.25"/>
+      <path d="M0.7 1 L27.3 1 L27.3 10 Q27.3 12.3 25 12.3 L3 12.3 Q0.7 12.3 0.7 10 Z" fill="none" stroke="#9b8f88" stroke-width="0.05" stroke-dasharray="0.22 0.14" opacity="0.75"/>
+      <ellipse cx="14" cy="12.4" rx="1" ry="0.7" fill="url(#gold)"/>
+      <path d="M1.2 18.8 H26.8" fill="none" stroke="#897b73" stroke-width="0.05" stroke-dasharray="0.22 0.14" opacity="0.75"/>
+      <path d="M-0.1 1.47 L-0.1 1.2 A0.45 0.45 0 0 1 0.8 1.2 L0.8 1.47" fill="none" stroke="url(#gold)" stroke-width="0.16"/><rect x="-0.35" y="1.402" width="1.4" height="0.75" rx="0.12" fill="#000" opacity="0.25"/><path d="M27.2 1.47 L27.2 1.2 A0.45 0.45 0 0 1 28.1 1.2 L28.1 1.47" fill="none" stroke="url(#gold)" stroke-width="0.16"/><rect x="26.95" y="1.402" width="1.4" height="0.75" rx="0.12" fill="#000" opacity="0.25"/>
+      <rect x="0" y="0" width="28" height="20" fill="url(#vol)"/>
+      <rect x="0" y="0" width="28" height="20" fill="url(#side)"/>
+    </g>
+    <path d="M1 0 L27 0 Q28 0 28 1 L28 18 Q28 20 26 20 L2 20 Q0 20 0 18 L0 1 Q0 0 1 0 Z" fill="none" stroke="#291d15" stroke-width="0.07" stroke-linejoin="round"/>
+    
+  </g>
+</svg>

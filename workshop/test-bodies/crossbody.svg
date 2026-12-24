@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PNR atölye TEST gövdesi: Çapraz (kamera) — test çizimi. scripts/make-test-bodies.mjs tarafından üretildi, elle düzenlemeyin. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="360" viewBox="0 0 500 360">
+  <defs>
+    
+    <pattern id="tex" width="0.7" height="0.7" patternUnits="userSpaceOnUse">
+      <rect width="0.7" height="0.7" fill="#e6d8bd"/>
+      <circle cx="0.15" cy="0.2" r="0.05" fill="#000" opacity="0.07"/>
+      <circle cx="0.5" cy="0.45" r="0.06" fill="#000" opacity="0.06"/>
+      <circle cx="0.32" cy="0.6" r="0.04" fill="#fff" opacity="0.06"/>
+      <circle cx="0.62" cy="0.12" r="0.035" fill="#fff" opacity="0.05"/>
+    </pattern>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="0.5" stop-color="#c79a35"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+    <linearGradient id="vol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="0.12" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.88" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.28"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M2.5 0 L18.5 0 Q21 0 21 2.5 L21 11.5 Q21 14 18.5 14 L2.5 14 Q0 14 0 11.5 L0 2.5 Q0 0 2.5 0 Z"/></clipPath>
+  </defs>
+  <g transform="scale(20) translate(2 2)">
+    <path d="M2.5 0 L18.5 0 Q21 0 21 2.5 L21 11.5 Q21 14 18.5 14 L2.5 14 Q0 14 0 11.5 L0 2.5 Q0 0 2.5 0 Z" fill="url(#tex)"/>
+    <g clip-path="url(#body)">
+      
+      <path d="M1.5 1.4 Q10.5 0.4 19.5 1.4" fill="none" stroke="#b3a27f" stroke-width="0.26" stroke-dasharray="0.1 0.08"/>
+      <path d="M1.4 6 H19.6 V11.6 Q19.6 12.8 18.4 12.8 H2.6 Q1.4 12.8 1.4 11.6 Z" fill="#d8cbb2"/>
+      <path d="M1.9 6.5 H19.1 V11.4 Q19.1 12.3 18.2 12.3 H2.8 Q1.9 12.3 1.9 11.4 Z" fill="none" stroke="#968c7b" stroke-width="0.05" stroke-dasharray="0.22 0.14" opacity="0.75"/>
+      <rect x="16.8" y="1.05" width="0.45" height="1.4" rx="0.15" fill="url(#gold)"/>
+      <path d="M0.03 1.352 L0.03 1.1 A0.42 0.42 0 0 1 0.87 1.1 L0.87 1.352" fill="none" stroke="url(#gold)" stroke-width="0.16"/><rect x="-0.22" y="1.289" width="1.34" height="0.75" rx="0.12" fill="#000" opacity="0.25"/><path d="M20.13 1.352 L20.13 1.1 A0.42 0.42 0 0 1 20.97 1.1 L20.97 1.352" fill="none" stroke="url(#gold)" stroke-width="0.16"/><rect x="19.88" y="1.289" width="1.34" height="0.75" rx="0.12" fill="#000" opacity="0.25"/>
+      <rect x="0" y="0" width="21" height="14" fill="url(#vol)"/>
+      <rect x="0" y="0" width="21" height="14" fill="url(#side)"/>
+    </g>
+    <path d="M2.5 0 L18.5 0 Q21 0 21 2.5 L21 11.5 Q21 14 18.5 14 L2.5 14 Q0 14 0 11.5 L0 2.5 Q0 0 2.5 0 Z" fill="none" stroke="#7f7768" stroke-width="0.07" stroke-linejoin="round"/>
+    
+  </g>
+</svg>

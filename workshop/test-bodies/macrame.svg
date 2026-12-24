@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PNR atölye TEST gövdesi: Makrome — test çizimi. scripts/make-test-bodies.mjs tarafından üretildi, elle düzenlemeyin. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="628" height="720" viewBox="0 0 628 720">
+  <defs>
+    
+    <pattern id="tex" width="2.2" height="2.2" patternUnits="userSpaceOnUse">
+      <rect width="2.2" height="2.2" fill="#bab3a1"/>
+      <path d="M0 0L2.2 2.2M2.2 0L0 2.2" stroke="#efe5cf" stroke-width="0.32" stroke-linecap="round"/>
+      <path d="M0 0L2.2 2.2" stroke="#f1e9d6" stroke-width="0.08" opacity="0.8"/>
+      <circle cx="1.1" cy="1.1" r="0.34" fill="#efe5cf"/>
+      <circle cx="1.04" cy="1.03" r="0.14" fill="#f2ead9"/>
+      <circle cx="0" cy="0" r="0.34" fill="#efe5cf"/><circle cx="2.2" cy="0" r="0.34" fill="#efe5cf"/>
+      <circle cx="0" cy="2.2" r="0.34" fill="#efe5cf"/><circle cx="2.2" cy="2.2" r="0.34" fill="#efe5cf"/>
+    </pattern>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="0.5" stop-color="#c79a35"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+    <linearGradient id="vol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="0.12" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.88" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.28"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M0.6 0 L27.4 0 C28.4 9 27 18 22.5 24 Q18 29 14 29 Q10 29 5.5 24 C1 18 -0.4 9 0.6 0 Z"/></clipPath>
+  </defs>
+  <g transform="scale(20) translate(1.706 2)">
+    <path d="M0.6 0 L27.4 0 C28.4 9 27 18 22.5 24 Q18 29 14 29 Q10 29 5.5 24 C1 18 -0.4 9 0.6 0 Z" fill="url(#tex)"/>
+    <g clip-path="url(#body)">
+      <rect x="0" y="0" width="28" height="1.6" fill="#efe5cf"/>
+      <path d="M0.4 0.5 H27.6 M0.4 1.1 H27.6" stroke="#cbc3b0" stroke-width="0.12" stroke-dasharray="0.4 0.15"/>
+      <rect x="0.294" y="0" width="27.413" height="32" fill="url(#vol)"/>
+      <rect x="0.294" y="0" width="27.413" height="32" fill="url(#side)"/>
+    </g>
+    <path d="M0.6 0 L27.4 0 C28.4 9 27 18 22.5 24 Q18 29 14 29 Q10 29 5.5 24 C1 18 -0.4 9 0.6 0 Z" fill="none" stroke="#837e72" stroke-width="0.07" stroke-linejoin="round"/>
+    <path d="M10 28.4 Q10.2 30.4 9.9 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/><path d="M11 28.4 Q11.2 30.4 11 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/><path d="M12 28.4 Q12.2 30.4 12.1 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/><path d="M13 28.4 Q13.2 30.4 12.9 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/><path d="M14 28.4 Q14.2 30.4 14 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/><path d="M15 28.4 Q15.2 30.4 15.1 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/><path d="M16 28.4 Q16.2 30.4 15.9 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/><path d="M17 28.4 Q17.2 30.4 17 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/><path d="M18 28.4 Q18.2 30.4 18.1 32" fill="none" stroke="#dcd3be" stroke-width="0.28" stroke-linecap="round"/>
+  </g>
+</svg>

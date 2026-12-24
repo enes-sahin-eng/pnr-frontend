@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PNR atölye TEST gövdesi: Örgü (kağıt ip) — test çizimi. scripts/make-test-bodies.mjs tarafından üretildi, elle düzenlemeyin. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="721" height="640" viewBox="0 0 721 640">
+  <defs>
+    
+    <pattern id="tex" width="0.9" height="0.72" patternUnits="userSpaceOnUse">
+      <rect width="0.9" height="0.72" fill="#8c7453"/>
+      <path d="M0.08 0.08 Q0.2 0.5 0.45 0.66 Q0.7 0.5 0.82 0.08" fill="none" stroke="#c8a676" stroke-width="0.26" stroke-linecap="round"/>
+      <path d="M0.12 0.1 Q0.22 0.42 0.45 0.56" fill="none" stroke="#d4ba94" stroke-width="0.07" stroke-linecap="round"/>
+    </pattern>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="0.5" stop-color="#c79a35"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+    <linearGradient id="vol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="0.12" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.88" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.28"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M0.4 0 L31.6 0 C32.4 8 32.2 18 30 23.5 Q28 28 22 28 L10 28 Q4 28 2 23.5 C-0.2 18 -0.4 8 0.4 0 Z"/></clipPath>
+  </defs>
+  <g transform="scale(20) translate(2.03 2)">
+    <path d="M0.4 0 L31.6 0 C32.4 8 32.2 18 30 23.5 Q28 28 22 28 L10 28 Q4 28 2 23.5 C-0.2 18 -0.4 8 0.4 0 Z" fill="url(#tex)"/>
+    <g clip-path="url(#body)">
+      <rect x="0" y="0" width="32" height="1.5" fill="#b09268"/>
+      <path d="M0.3 0.45 H31.7 M0.3 1.05 H31.7" stroke="#d3b891" stroke-width="0.22" stroke-dasharray="0.5 0.2"/>
+      <rect x="-0.03" y="0" width="32.059" height="28" fill="url(#vol)"/>
+      <rect x="-0.03" y="0" width="32.059" height="28" fill="url(#side)"/>
+    </g>
+    <path d="M0.4 0 L31.6 0 C32.4 8 32.2 18 30 23.5 Q28 28 22 28 L10 28 Q4 28 2 23.5 C-0.2 18 -0.4 8 0.4 0 Z" fill="none" stroke="#6e5b41" stroke-width="0.07" stroke-linejoin="round"/>
+    
+  </g>
+</svg>
