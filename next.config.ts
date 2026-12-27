@@ -7,7 +7,7 @@ import type { NextConfig } from "next";
 const API_ORIGIN = (
   process.env.API_URL ??
   process.env.NEXT_PUBLIC_API_URL ??
-  "https://pnr-backend-api.onrender.com"
+  "https://pnr-backend-api-f5z7.onrender.com"
 ).replace(/\/+$/, "");
 
 // Ürün listesi sitenin içinde (public/veri): backend uyusa da mağaza açılır.
