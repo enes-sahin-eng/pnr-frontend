@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { authFetch, logoutRequest } from "../lib/authFetch";
 import type { Category } from "../lib/types";
 import { useIsClient } from "../lib/useIsClient";
+import { BUSINESS } from "../lib/legal";
+import WhatsappLink from "./WhatsappLink";
 
 interface NavbarDictionary {
   home?: string;
@@ -156,46 +158,99 @@ export default function Navbar({
               )}
             </div>
             {cartLink}
-            <button type="button" className="lg:hidden font-medium py-2" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
-              {tr ? "Menü" : "Menu"}
+            <button type="button" className="menu-dugme" aria-haspopup="dialog" aria-label={tr ? "Menü" : "Menu"} onClick={() => menu.current?.showModal()}>
+              <Icon d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17" />
             </button>
           </div>
         </div>
       </header>
 
-      <dialog ref={menu} className="mobil-menu" aria-label={tr ? "Menü" : "Menu"} onClick={(e) => (e.target as HTMLElement).closest("a") && menu.current?.close()}>
-        <div className="flex items-center justify-between shrink-0" style={{ height: "var(--ust)" }}>
-          <span className="logo" />
-          <button type="button" className="font-medium py-2" onClick={() => menu.current?.close()}>
-            {tr ? "Kapat" : "Close"}
-          </button>
-        </div>
-        <nav aria-label={tr ? "Telefon menüsü" : "Mobile menu"} className="my-auto py-6">
-          <Link href={`/${lang}`}>{dict.home || "Ana Sayfa"}</Link>
-          {links.map((l) => (
-            <Link key={l.href} href={l.href}>{l.label}</Link>
-          ))}
-          <Link href={`/${lang}/categories`}>{dict.categories || "Kategoriler"}</Link>
-          <Link href={`/${lang}/cart`}>{dict.cart || "Sepet"}</Link>
-        </nav>
-        <div className="flex items-center justify-between gap-4 border-t border-white/30 pt-5">
-          <span className="flex items-center gap-5 font-medium">
-            {isClient && user ? (
-              <>
-                <Link href={`/${lang}/profile`}>{tr ? "Hesabım" : "My account"}</Link>
-                {staff && <Link href={`/${lang}/admin`}>{tr ? "Yönetim" : "Admin"}</Link>}
-                <button type="button" onClick={signOut}>{tr ? "Çıkış" : "Sign out"}</button>
-              </>
-            ) : (
-              <>
-                <Link href={`/${lang}/login`}>{tr ? "Giriş yap" : "Sign in"}</Link>
-                <Link href={`/${lang}/register`}>{tr ? "Kayıt ol" : "Sign up"}</Link>
-              </>
+      {/* Bağlantıya, çarpıya ya da panelin dışına dokununca kapanır. */}
+      <dialog
+        ref={menu}
+        className="mobil-menu"
+        aria-label={tr ? "Menü" : "Menu"}
+        onClick={(e) => (e.target === e.currentTarget || (e.target as HTMLElement).closest("a")) && menu.current?.close()}
+      >
+        <div className="mm-ic">
+          <div className="mm-ust">
+            <span className="logo" />
+            <button type="button" className="menu-dugme" aria-label={tr ? "Menüyü kapat" : "Close menu"} onClick={() => menu.current?.close()}>
+              <Icon d="M5.5 5.5l13 13M18.5 5.5l-13 13" />
+            </button>
+          </div>
+
+          <Link href={`/${lang}/customizer`} aria-current={current(`/${lang}/customizer`)} className="mm-atolye">
+            <span>
+              <strong>{dict.customizer || "Tasarım Atölyesi"}</strong>
+              <span>{tr ? "Çantanı kendin tasarla." : "Design your own bag."}</span>
+            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/home/canta/sepet.webp" alt="" width={519} height={627} loading="lazy" decoding="async" />
+          </Link>
+
+          <nav aria-label={tr ? "Telefon menüsü" : "Mobile menu"} className="mm-liste">
+            <Link href={`/${lang}`} aria-current={current(`/${lang}`)}>
+              {dict.home || "Ana Sayfa"}
+              <Icon d="m9 5 7 7-7 7" />
+            </Link>
+            <Link href={`/${lang}/products`} aria-current={current(`/${lang}/products`)}>
+              {dict.products || "Tüm Ürünler"}
+              <Icon d="m9 5 7 7-7 7" />
+            </Link>
+            {categories.length > 0 && (
+              <details>
+                <summary>
+                  {dict.categories || "Kategoriler"}
+                  <Icon d="m5 9 7 7 7-7" />
+                </summary>
+                <div>
+                  {categories.map((c) => (
+                    <Link key={c.id} href={`/${lang}/categories/${c.id}`}>
+                      {c.name}
+                    </Link>
+                  ))}
+                </div>
+              </details>
             )}
-          </span>
-          {languages}
+            <Link href={`/${lang}/cart`} aria-current={current(`/${lang}/cart`)}>
+              {dict.cart || "Sepet"}
+              {cartCount > 0 && <span className="mm-adet">{cartCount}</span>}
+              <Icon d="m9 5 7 7-7 7" />
+            </Link>
+          </nav>
+
+          <div className="mm-alt">
+            <div className="mm-hesap">
+              {isClient && user ? (
+                <>
+                  <Link href={`/${lang}/profile`} className="mm-dolu">{tr ? "Hesabım" : "My account"}</Link>
+                  {staff && <Link href={`/${lang}/admin`}>{tr ? "Yönetim" : "Admin"}</Link>}
+                  <button type="button" onClick={signOut}>{tr ? "Çıkış" : "Sign out"}</button>
+                </>
+              ) : (
+                <>
+                  <Link href={`/${lang}/login`} className="mm-dolu">{tr ? "Giriş yap" : "Sign in"}</Link>
+                  <Link href={`/${lang}/register`}>{tr ? "Kayıt ol" : "Sign up"}</Link>
+                </>
+              )}
+            </div>
+            <div className="mm-iletisim">
+              <a href={BUSINESS.phoneHref}>{tr ? "Bizi ara" : "Call us"}</a>
+              <WhatsappLink text={tr ? "Merhaba, siteden yazıyorum." : "Hello, I am writing from your website."}>WhatsApp</WhatsappLink>
+              {languages}
+            </div>
+          </div>
         </div>
       </dialog>
     </>
+  );
+}
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
   );
 }

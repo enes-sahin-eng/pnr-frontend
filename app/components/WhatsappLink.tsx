@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { contactLink } from "../lib/whatsapp";
 
 /** Mağazaya WhatsApp'tan yazma bağlantısı. page: bulunulan sayfanın adresi de mesaja eklenir. */
-export default function WhatsappLink({ text, page, className, children }: { text: string; page?: boolean; className: string; children: ReactNode }) {
+export default function WhatsappLink({ text, page, className, children }: { text: string; page?: boolean; className?: string; children: ReactNode }) {
   return (
     <a
       href={contactLink(text)}

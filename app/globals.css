@@ -285,36 +285,210 @@
     background: var(--color-kagit);
     text-decoration: none;
   }
+  /* Üç çizgi ve çarpı: parmakla rahat basılır, simge sağ kenara hizalanır. */
+  .menu-dugme {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -11px;
+  }
+  .ust .menu-dugme {
+    margin-left: -0.75rem;
+  }
+  .menu-dugme svg {
+    width: 30px;
+    height: 30px;
+  }
+  @media (min-width: 1024px) {
+    .ust .menu-dugme {
+      display: none;
+    }
+  }
+  /* Telefon menüsü: sağdan gelen panel. */
   .mobil-menu {
-    width: 100%;
+    width: min(92vw, 26rem);
     max-width: none;
     height: 100dvh;
     max-height: none;
-    margin: 0;
-    padding: 0 var(--kenar) 2rem;
-    background: var(--color-nar);
-    color: #fdf1ec;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-radius: 26px 0 0 26px;
+    background: var(--color-kagit);
+    color: var(--color-koyu);
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .mobil-menu[open] {
+    animation: menu-gel 320ms var(--ease-ipek);
+  }
+  .mobil-menu::backdrop {
+    background: rgb(67 8 10 / 0.55);
+    animation: menu-soldur 320ms ease-out;
+  }
+  :root:has(.mobil-menu[open]) {
+    overflow: hidden;
+  }
+  @keyframes menu-gel {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes menu-soldur {
+    from {
+      opacity: 0;
+    }
+  }
+  .mm-ic {
     display: flex;
     flex-direction: column;
-    animation: perde 420ms var(--ease-ipek);
+    min-height: 100%;
+    padding: 0 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
   }
-  .mobil-menu nav a {
+  .mm-ust {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--ust);
+    color: var(--color-nar);
+  }
+  .mm-atolye {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: 8.5rem;
+    margin-top: 1.25rem;
+    padding: 1.1rem 9.4rem 1.1rem 1.25rem;
+    border-radius: 20px;
+    background: var(--color-nar);
+    color: #fdf1ec;
+    line-height: 1.35;
+  }
+  .mm-atolye strong {
     display: block;
-    padding: 0.35rem 0;
+    margin-bottom: 0.35rem;
     font-family: var(--font-baslik);
-    font-size: clamp(2.6rem, 13vw, 4rem);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: 1.65rem;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
   }
-  @keyframes perde {
-    from {
-      clip-path: inset(0 0 100% 0);
-    }
-    to {
-      clip-path: inset(0);
+  /* Çantanın kulbu kartın üstünden taşar. */
+  .mm-atolye img {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.6rem;
+    width: auto;
+    height: calc(100% + 0.7rem);
+    max-width: none;
+  }
+  .mm-liste {
+    margin-top: 0.9rem;
+  }
+  .mm-liste > a,
+  .mm-liste summary {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    border-bottom: 1px solid var(--color-cizgi);
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .mm-liste summary::-webkit-details-marker {
+    display: none;
+  }
+  .mm-liste > a[aria-current="page"] {
+    color: var(--color-nar);
+  }
+  .mm-liste svg {
+    width: 22px;
+    height: 22px;
+    margin-left: auto;
+    color: var(--color-nar);
+    transition: rotate 200ms;
+  }
+  .mm-liste details[open] summary svg {
+    rotate: 180deg;
+  }
+  .mm-liste details > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-cizgi);
+  }
+  .mm-liste details a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0.4rem 0.8rem;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--color-cizgi);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .mm-adet {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    margin-left: 0.6rem;
+    padding-inline: 0.4rem;
+    border-radius: 999px;
+    background: var(--color-nar);
+    color: #fff5f1;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .mm-alt {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+  .mm-hesap {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .mm-hesap > * {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 52px;
+    padding-inline: 0.5rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--color-nar);
+    color: var(--color-nar);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .mm-hesap > .mm-dolu {
+    background: var(--color-nar);
+    color: #fff5f1;
+  }
+  .mm-iletisim {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    margin-top: 0.6rem;
+    font-weight: 500;
+  }
+  .mm-iletisim a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+  }
+  .mm-iletisim > span {
+    margin-left: auto;
+    font-size: 1rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobil-menu[open],
+    .mobil-menu::backdrop {
+      animation: none;
     }
   }
 
