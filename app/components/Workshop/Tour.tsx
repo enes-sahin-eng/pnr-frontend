@@ -8,7 +8,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
  * Kısa tutulur: her adımda tek iş, tek cümle.
  */
 
-const SEEN = "atolye-tanitim";
+/** Tanıtıma önemli bir adım eklenince sayı artar; eskisini görenlere bir kez daha çıkar. */
+const SEEN = "atolye-tanitim-2";
 
 /** Tanıtım bu tarayıcıda daha önce çıktı mı? Bakılınca çıkmış sayılır; depolama kapalıysa hiç çıkmaz. */
 export function firstVisit(): boolean {
@@ -28,6 +29,11 @@ const STEPS: { on: string; title: Text; text: Text }[] = [
     on: "[id^='ac-parca-']",
     title: ["Aksesuarını ekle", "Add your accessories"],
     text: ["Hangisini istersen ona dokun, listeden beğendiğini seç.", "Tap the one you want and pick your favourite from the list."],
+  },
+  {
+    on: "#ac-yer",
+    title: ["Nereye takılacağını seç", "Choose where it goes"],
+    text: ["Dokun, parçanın yeri çantada hemen değişsin.", "Tap and the piece moves on the bag."],
   },
   { on: "#ac-renk, #ac-malzeme", title: ["Rengini ve ipini değiştir", "Change the colour and yarn"], text: ["Çantanın rengi ve ipi buradan değişir.", "This is where you change them."] },
   { on: "#ac-sepet", title: ["Beğendiysen sepete ekle", "Happy with it? Add it to the cart"], text: ["Siparişini sepetten WhatsApp'la gönderirsin.", "You send your order from the cart on WhatsApp."] },
@@ -83,10 +89,12 @@ function placeOf(s: Spot, width: number): { card: CSSProperties; arrow?: CSSProp
 
 export default function Tour({ t, onEnd }: { t: (tr: string, en: string) => string; onEnd: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
+  // Takılı parça yoksa yer satırı da yoktur; o adım atlanır.
+  const [steps] = useState(() => STEPS.filter((s) => spotOf(s.on)));
   const [at, setAt] = useState(0);
   const [spot, setSpot] = useState<Spot | null>(null);
-  const step = STEPS[at];
-  const last = at === STEPS.length - 1;
+  const step = steps[at];
+  const last = at === steps.length - 1;
 
   useEffect(() => {
     box.current?.showModal();
@@ -98,6 +106,9 @@ export default function Tour({ t, onEnd }: { t: (tr: string, en: string) => stri
     const now = spotOf(step.on);
     const first = document.querySelector(step.on);
     if (now && first && (first.getBoundingClientRect().top < 0 || first.getBoundingClientRect().bottom > now.H)) first.scrollIntoView({ block: "center", behavior: "instant" });
+    // Küçük telefonda kart ile ok üstüne sığsın diye gösterilen yer biraz aşağı alınır.
+    const seen = spotOf(step.on);
+    if (seen && Math.max(seen.y, seen.H - seen.y - seen.h) < ROOM) window.scrollBy({ top: seen.y - ROOM, behavior: "instant" });
     const frame = requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, { passive: true });
@@ -129,7 +140,7 @@ export default function Tour({ t, onEnd }: { t: (tr: string, en: string) => stri
           <div className="tanitim-kart" style={{ width, ...place.card }}>
             <div aria-live="polite">
               <p className="tanitim-sira">
-                {at + 1} / {STEPS.length}
+                {at + 1} / {steps.length}
               </p>
               <h2 id="tanitim-baslik">{t(...step.title)}</h2>
               <p id="tanitim-yazi">{t(...step.text)}</p>

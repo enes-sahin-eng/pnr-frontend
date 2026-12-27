@@ -45,6 +45,5 @@ next-env.d.ts
 /public/ort/
 /public/models/
 
-# Tasarım Atölyesi görselleri File Garden'da duruyor; buradaki kopyalar yalnız üretim/çalışma için
-/public/workshop/
+# Atölye denemeleri (yayındaki görseller public/workshop'ta, git'te)
 /public/workshop-pilot/

@@ -1,0 +1,558 @@
+[
+  {
+    "id": "test-tote",
+    "name": "Tote — test çizimi",
+    "kind": "tote",
+    "material": "Deri",
+    "color": "Taba",
+    "sizeLabel": "large",
+    "widthCm": 40,
+    "heightCm": 33,
+    "depthCm": 14,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/tote.svg",
+    "imageWidth": 880,
+    "imageHeight": 740,
+    "bodyBox": {
+      "x": 0.04545,
+      "y": 0.05405,
+      "w": 0.90909,
+      "h": 0.89189
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.3,
+        "y": 0.07027,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.7,
+        "y": 0.07027,
+        "angle": -90
+      },
+      {
+        "role": "mouth_left",
+        "x": 0.05,
+        "y": 0.05405,
+        "angle": -90
+      },
+      {
+        "role": "mouth_right",
+        "x": 0.95,
+        "y": 0.05405,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 0
+  },
+  {
+    "id": "test-shoulder",
+    "name": "Omuz çantası — test çizimi",
+    "kind": "shoulder",
+    "material": "Deri",
+    "color": "Siyah",
+    "sizeLabel": "medium",
+    "widthCm": 30,
+    "heightCm": 22,
+    "depthCm": 11,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/shoulder.svg",
+    "imageWidth": 680,
+    "imageHeight": 520,
+    "bodyBox": {
+      "x": 0.05882,
+      "y": 0.07692,
+      "w": 0.88235,
+      "h": 0.84615
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.30588,
+        "y": 0.09344,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.69412,
+        "y": 0.09344,
+        "angle": -90
+      },
+      {
+        "role": "ring_left",
+        "x": 0.09559,
+        "y": 0.10577,
+        "angle": -90
+      },
+      {
+        "role": "ring_right",
+        "x": 0.90441,
+        "y": 0.10577,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 1
+  },
+  {
+    "id": "test-baguette",
+    "name": "Baget — test çizimi",
+    "kind": "baguette",
+    "material": "Süet",
+    "color": "Bordo",
+    "sizeLabel": "small",
+    "widthCm": 27,
+    "heightCm": 13,
+    "depthCm": 7,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/baguette.svg",
+    "imageWidth": 620,
+    "imageHeight": 340,
+    "bodyBox": {
+      "x": 0.06452,
+      "y": 0.11765,
+      "w": 0.87097,
+      "h": 0.76471
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.1871,
+        "y": 0.15294,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.8129,
+        "y": 0.15294,
+        "angle": -90
+      },
+      {
+        "role": "ring_left",
+        "x": 0.09355,
+        "y": 0.21765,
+        "angle": -90
+      },
+      {
+        "role": "ring_right",
+        "x": 0.90645,
+        "y": 0.21765,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 2
+  },
+  {
+    "id": "test-hobo",
+    "name": "Hobo — test çizimi",
+    "kind": "hobo",
+    "material": "Süet",
+    "color": "Vizon",
+    "sizeLabel": "large",
+    "widthCm": 34.87,
+    "heightCm": 28,
+    "depthCm": 12,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/hobo.svg",
+    "imageWidth": 777,
+    "imageHeight": 640,
+    "bodyBox": {
+      "x": 0.05148,
+      "y": 0.0625,
+      "w": 0.89753,
+      "h": 0.875
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.11543,
+        "y": 0.07344,
+        "angle": -100
+      },
+      {
+        "role": "handle_right",
+        "x": 0.88506,
+        "y": 0.07344,
+        "angle": -80
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 3
+  },
+  {
+    "id": "test-bucket",
+    "name": "Kova — test çizimi",
+    "kind": "bucket",
+    "material": "Deri",
+    "color": "Konyak",
+    "sizeLabel": "medium",
+    "widthCm": 23,
+    "heightCm": 28,
+    "depthCm": 23,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/bucket.svg",
+    "imageWidth": 540,
+    "imageHeight": 640,
+    "bodyBox": {
+      "x": 0.07407,
+      "y": 0.0625,
+      "w": 0.85185,
+      "h": 0.875
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.24444,
+        "y": 0.15625,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.75556,
+        "y": 0.15625,
+        "angle": -90
+      },
+      {
+        "role": "mouth_left",
+        "x": 0.08889,
+        "y": 0.1125,
+        "angle": -90
+      },
+      {
+        "role": "mouth_right",
+        "x": 0.91111,
+        "y": 0.1125,
+        "angle": -90
+      },
+      {
+        "role": "ring_left",
+        "x": 0.08148,
+        "y": 0.13125,
+        "angle": -90
+      },
+      {
+        "role": "ring_right",
+        "x": 0.91852,
+        "y": 0.13125,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 4
+  },
+  {
+    "id": "test-messenger",
+    "name": "Postacı (kapaklı) — test çizimi",
+    "kind": "messenger",
+    "material": "Deri",
+    "color": "Kahverengi",
+    "sizeLabel": "medium",
+    "widthCm": 28,
+    "heightCm": 20,
+    "depthCm": 9,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/messenger.svg",
+    "imageWidth": 640,
+    "imageHeight": 480,
+    "bodyBox": {
+      "x": 0.0625,
+      "y": 0.08333,
+      "w": 0.875,
+      "h": 0.83333
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.325,
+        "y": 0.10417,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.675,
+        "y": 0.10417,
+        "angle": -90
+      },
+      {
+        "role": "ring_left",
+        "x": 0.07344,
+        "y": 0.125,
+        "angle": -90
+      },
+      {
+        "role": "ring_right",
+        "x": 0.92656,
+        "y": 0.125,
+        "angle": -90
+      },
+      {
+        "role": "flap_center",
+        "x": 0.5,
+        "y": 0.6,
+        "angle": 90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 5
+  },
+  {
+    "id": "test-crossbody",
+    "name": "Çapraz (kamera) — test çizimi",
+    "kind": "crossbody",
+    "material": "Suni deri",
+    "color": "Krem",
+    "sizeLabel": "small",
+    "widthCm": 21,
+    "heightCm": 14,
+    "depthCm": 7,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/crossbody.svg",
+    "imageWidth": 500,
+    "imageHeight": 360,
+    "bodyBox": {
+      "x": 0.08,
+      "y": 0.11111,
+      "w": 0.84,
+      "h": 0.77778
+    },
+    "anchors": [
+      {
+        "role": "ring_left",
+        "x": 0.098,
+        "y": 0.16111,
+        "angle": -90
+      },
+      {
+        "role": "ring_right",
+        "x": 0.902,
+        "y": 0.16111,
+        "angle": -90
+      },
+      {
+        "role": "handle_left",
+        "x": 0.29,
+        "y": 0.13333,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.71,
+        "y": 0.13333,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 6
+  },
+  {
+    "id": "test-basket",
+    "name": "Hasır sepet — test çizimi",
+    "kind": "basket",
+    "material": "Hasır",
+    "color": "Doğal",
+    "sizeLabel": "large",
+    "widthCm": 40,
+    "heightCm": 32,
+    "depthCm": 18,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/basket.svg",
+    "imageWidth": 880,
+    "imageHeight": 720,
+    "bodyBox": {
+      "x": 0.04545,
+      "y": 0.05556,
+      "w": 0.90909,
+      "h": 0.88889
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.28182,
+        "y": 0.07778,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.71818,
+        "y": 0.07778,
+        "angle": -90
+      },
+      {
+        "role": "mouth_left",
+        "x": 0.05455,
+        "y": 0.07222,
+        "angle": -90
+      },
+      {
+        "role": "mouth_right",
+        "x": 0.94545,
+        "y": 0.07222,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 7
+  },
+  {
+    "id": "test-knit",
+    "name": "Örgü (kağıt ip) — test çizimi",
+    "kind": "knit",
+    "material": "Kağıt ip",
+    "color": "Kraft",
+    "sizeLabel": "medium",
+    "widthCm": 32.06,
+    "heightCm": 28,
+    "depthCm": 10,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/knit.svg",
+    "imageWidth": 721,
+    "imageHeight": 640,
+    "bodyBox": {
+      "x": 0.05548,
+      "y": 0.0625,
+      "w": 0.8893,
+      "h": 0.875
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.28654,
+        "y": 0.08125,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.71372,
+        "y": 0.08125,
+        "angle": -90
+      },
+      {
+        "role": "mouth_left",
+        "x": 0.07017,
+        "y": 0.0625,
+        "angle": -90
+      },
+      {
+        "role": "mouth_right",
+        "x": 0.93009,
+        "y": 0.0625,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 8
+  },
+  {
+    "id": "test-macrame",
+    "name": "Makrome — test çizimi",
+    "kind": "macrame",
+    "material": "Makrome ipi",
+    "color": "Ekru",
+    "sizeLabel": "medium",
+    "widthCm": 27.41,
+    "heightCm": 32,
+    "depthCm": 8,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/macrame.svg",
+    "imageWidth": 628,
+    "imageHeight": 720,
+    "bodyBox": {
+      "x": 0.06369,
+      "y": 0.05556,
+      "w": 0.87302,
+      "h": 0.88889
+    },
+    "anchors": [
+      {
+        "role": "handle_left",
+        "x": 0.28683,
+        "y": 0.07222,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.71358,
+        "y": 0.07222,
+        "angle": -90
+      },
+      {
+        "role": "mouth_left",
+        "x": 0.07982,
+        "y": 0.05556,
+        "angle": -90
+      },
+      {
+        "role": "mouth_right",
+        "x": 0.92059,
+        "y": 0.05556,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 9
+  },
+  {
+    "id": "test-frame",
+    "name": "Burslu çanta — test çizimi",
+    "kind": "frame",
+    "material": "Kadife",
+    "color": "Lacivert",
+    "sizeLabel": "medium",
+    "widthCm": 27.64,
+    "heightCm": 22,
+    "depthCm": 10,
+    "view": "front",
+    "imageUrl": "/workshop/test-bodies/frame.svg",
+    "imageWidth": 633,
+    "imageHeight": 520,
+    "bodyBox": {
+      "x": 0.06319,
+      "y": 0.07692,
+      "w": 0.87342,
+      "h": 0.84615
+    },
+    "anchors": [
+      {
+        "role": "mouth_left",
+        "x": 0.18395,
+        "y": 0.07692,
+        "angle": -90
+      },
+      {
+        "role": "mouth_right",
+        "x": 0.81586,
+        "y": 0.07692,
+        "angle": -90
+      },
+      {
+        "role": "handle_left",
+        "x": 0.18395,
+        "y": 0.07692,
+        "angle": -90
+      },
+      {
+        "role": "handle_right",
+        "x": 0.81586,
+        "y": 0.07692,
+        "angle": -90
+      }
+    ],
+    "isTest": true,
+    "published": true,
+    "sortOrder": 10
+  }
+]

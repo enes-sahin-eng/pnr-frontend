@@ -618,7 +618,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
         }
         below={
           placing && (
-            <div role="group" aria-label={t(...KIND_TEXT[placing.kind].name)} className="yerler">
+            <div id="ac-yer" role="group" aria-label={t(...KIND_TEXT[placing.kind].name)} className="yerler">
               {nextPlacing ? (
                 <button
                   type="button"

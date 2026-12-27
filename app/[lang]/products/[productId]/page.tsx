@@ -6,11 +6,10 @@ import ProductPhoto from "@/app/components/ProductPhoto";
 import ProductGrid from "@/app/components/ProductGrid";
 import { BUSINESS } from "@/app/lib/legal";
 import { inLang } from "@/app/lib/names";
-import { getProducts } from "@/app/lib/queries";
+import { getProduct, getProducts } from "@/app/lib/queries";
 import { getDictionary } from "@/app/dictionaries/getDictionary";
-import { fetchJson, fetchList } from "@/app/lib/api";
 import { productImage } from "@/app/lib/image";
-import type { Lang, Product } from "@/app/lib/types";
+import type { Lang } from "@/app/lib/types";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -21,15 +20,10 @@ interface PageProps {
   }>;
 }
 
-const getProduct = (productId: string) =>
-  fetchJson<Product>(`/api/products/${productId}`, {
-    next: { revalidate: 3600, tags: ["katalog"] },
-  });
-
 export async function generateStaticParams() {
-  // fetchList throw etmez: backend build sırasında erişilemezse boş dizi
+  // getProducts throw etmez: backend build sırasında erişilemezse boş dizi
   // döner ve ürün sayfaları istek anında render edilir.
-  const products = await fetchList<Product>("/api/products");
+  const products = await getProducts();
 
   return products.map((product) => ({
     productId: String(product.id),

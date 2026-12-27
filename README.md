@@ -19,6 +19,16 @@ Site: http://localhost:3000 · Yönetim paneli: http://localhost:3000/tr/admin
 Tarayıcı backend'e doğrudan gitmez: `/api/*` ve `/uploads/*` istekleri `next.config.ts`'deki
 rewrite ile iletilir, böylece oturum çerezleri sitenin kendi alan adında kalır.
 
+## Vercel
+
+Depo Vercel'e bağlanınca ayar girmeden çalışır: atölye resimleri `public/workshop`, ürün listesi
+`public/veri` içindedir. Domain bağlanana kadar site arama motorlarına kapalıdır; bağlanınca adres ve
+arama ayarları kendiliğinden domaine döner.
+
+- Giriş, üyelik ve yönetim paneli backend ister (`API_URL`). Paneldeki ürün değişiklikleri sitede
+  görünsün diye `KATALOG=api` eklenir.
+- `gh-pages` dalı GitHub'daki önizlemedir; Vercel onu derlemez (`vercel.json`).
+
 ## Önemli dosyalar
 
 | Dosya | Ne işe yarar |

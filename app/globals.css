@@ -388,7 +388,8 @@
     left: var(--kenar);
     top: 50%;
     transform: translateY(-50%);
-    width: min(46rem, 46vw);
+    /* Üst sınır yok: başlık vw ile büyür, kutu geride kalırsa satırlar kırılır. */
+    width: 46vw;
   }
   .film-alt {
     top: auto;

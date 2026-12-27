@@ -58,6 +58,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
+// Sayfalar derlemede hazırlanır; ziyaretçi sunucuyu beklemez.
+export const generateStaticParams = () => [{ lang: "tr" }, { lang: "en" }];
+
 export default async function RootLayout({
   children,
   params,

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PNR atölye TEST gövdesi: Kova — test çizimi. scripts/make-test-bodies.mjs tarafından üretildi, elle düzenlemeyin. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="640" viewBox="0 0 540 640">
+  <defs>
+    
+    <pattern id="tex" width="0.7" height="0.7" patternUnits="userSpaceOnUse">
+      <rect width="0.7" height="0.7" fill="#9c5a2c"/>
+      <circle cx="0.15" cy="0.2" r="0.05" fill="#000" opacity="0.07"/>
+      <circle cx="0.5" cy="0.45" r="0.06" fill="#000" opacity="0.06"/>
+      <circle cx="0.32" cy="0.6" r="0.04" fill="#fff" opacity="0.06"/>
+      <circle cx="0.62" cy="0.12" r="0.035" fill="#fff" opacity="0.05"/>
+    </pattern>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="0.5" stop-color="#c79a35"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+    <linearGradient id="vol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="0.12" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.88" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.28"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M0 1.6 Q0 0 11.5 0 Q23 0 23 1.6 L22 25.8 Q21.8 28 11.5 28 Q1.2 28 1 25.8 Z"/></clipPath>
+  </defs>
+  <g transform="scale(20) translate(2 2)">
+    <path d="M0 1.6 Q0 0 11.5 0 Q23 0 23 1.6 L22 25.8 Q21.8 28 11.5 28 Q1.2 28 1 25.8 Z" fill="url(#tex)"/>
+    <g clip-path="url(#body)">
+      
+      <path d="M0.6 1.6 Q0.6 0.55 11.5 0.55 Q22.4 0.55 22.4 1.6 Q22.4 2.4 11.5 2.4 Q0.6 2.4 0.6 1.6 Z" fill="#1d1510" opacity="0.85"/>
+      <path d="M0 1.6 Q0 3.4 11.5 3.4 Q23 3.4 23 1.6" fill="none" stroke="#6d3f1f" stroke-width="0.18"/>
+      <circle cx="3" cy="2.739" r="0.32" fill="url(#gold)"/><circle cx="6.5" cy="2.871" r="0.32" fill="url(#gold)"/><circle cx="10" cy="2.943" r="0.32" fill="url(#gold)"/><circle cx="13" cy="2.943" r="0.32" fill="url(#gold)"/><circle cx="16.5" cy="2.871" r="0.32" fill="url(#gold)"/><circle cx="20" cy="2.739" r="0.32" fill="url(#gold)"/>
+      <path d="M3 2.6 Q11.5 3.6 20 2.6" fill="none" stroke="#e9dcc3" stroke-width="0.16" stroke-dasharray="1.2 2.3"/>
+      <path d="M11.5 3.2 Q11 6 10.4 8.2 M11.5 3.2 Q12.2 6 12.8 8.6" fill="none" stroke="#e9dcc3" stroke-width="0.16"/>
+      <circle cx="10.4" cy="8.4" r="0.32" fill="url(#gold)"/><circle cx="12.8" cy="8.8" r="0.32" fill="url(#gold)"/>
+      <path d="M1.5 24.6 Q11.5 26.6 21.5 24.6" fill="none" stroke="#c49c80" stroke-width="0.05" stroke-dasharray="0.22 0.14" opacity="0.75"/>
+      <rect x="0" y="0" width="23" height="28" fill="url(#vol)"/>
+      <rect x="0" y="0" width="23" height="28" fill="url(#side)"/>
+    </g>
+    <path d="M0 1.6 Q0 0 11.5 0 Q23 0 23 1.6 L22 25.8 Q21.8 28 11.5 28 Q1.2 28 1 25.8 Z" fill="none" stroke="#563218" stroke-width="0.07" stroke-linejoin="round"/>
+    
+  </g>
+</svg>

@@ -10,6 +10,10 @@ const API_ORIGIN = (
   "https://pnr-backend-api.onrender.com"
 ).replace(/\/+$/, "");
 
+// Ürün listesi sitenin içinde (public/veri): backend uyusa da mağaza açılır.
+// Yönetim panelindeki değişiklikler hemen görünsün istenirse KATALOG=api.
+const PACKAGED = process.env.KATALOG !== "api";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Üst klasörlerdeki başka bir lockfile yüzünden
@@ -23,6 +27,11 @@ const nextConfig: NextConfig = {
     // Next 16 varsayılanı yalnızca 75. 95: atölyede ürün fotoğrafı arka plan
     // temizliğine yüksek kalitede girsin diye (ImageUpload "Ürün fotoğrafından başla").
     qualities: [75, 95],
+    // Vercel'in ücretsiz planı ayda 5000 yeni resim boyutu üretir: az boy, uzun önbellek.
+    // 96, 640 ve 1920 yönetim panelinde elle yazılı; listeden çıkmasın.
+    deviceSizes: [640, 828, 1080, 1920],
+    imageSizes: [96, 160, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     // Bu liste app/lib/image.ts içindeki ALLOWED_IMAGE_HOSTS ile aynı kalmalı.
     remotePatterns: [
       {
@@ -49,6 +58,13 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      ...(PACKAGED
+        ? [
+            { source: "/api/products", destination: "/veri/urunler.json" },
+            { source: "/api/categories", destination: "/veri/kategoriler.json" },
+            { source: "/api/workshop/yarns", destination: "/veri/ipler.json" },
+          ]
+        : []),
       {
         source: "/api/:path*",
         destination: `${API_ORIGIN}/api/:path*`,
@@ -62,6 +78,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        // Atölye resimlerinin adresinde özet var (?v=…): resim değişince adres de değişir.
+        source: "/workshop/:path*",
+        has: [{ type: "query", key: "v" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       {
         source: "/:path*",
         headers: [

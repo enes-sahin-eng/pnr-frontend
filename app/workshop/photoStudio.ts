@@ -158,20 +158,19 @@ export interface Manifest {
 }
 
 /**
- * Görsellerin kökü: File Garden'daki herkese açık "workshop" klasörü (siteye
- * gömülmez; yükleme: atolye-pilot-kaynak/fgstage.mjs + filegarden-uploader.js).
- * Katalog sitenin kendisinde: public/workshop-manifest.json (anında güncel).
- * Yerelde yüklemeden denemek için NEXT_PUBLIC_WORKSHOP_BASE=/workshop
- * (public/workshop/ ve oradaki manifest.json, özetsiz adlar).
+ * Görsellerin kökü: sitenin kendi public/workshop klasörü (File Garden Türkiye'de
+ * engelli). Dış bir depo kullanmak için NEXT_PUBLIC_WORKSHOP_BASE=https://…
+ * Katalog public/workshop-manifest.json; oradaki özetler adrese eklenir, böylece
+ * tarayıcı resmi kalıcı saklar. Geliştirmede betiklerin yazdığı manifest.json okunur.
  */
-const ROOT = (process.env.NEXT_PUBLIC_WORKSHOP_BASE || "https://file.garden/ayKkJNV91R9nUbb8/workshop").replace(/\/+$/, "");
+const ROOT = (process.env.NEXT_PUBLIC_WORKSHOP_BASE || "/workshop").replace(/\/+$/, "");
 const LOCAL = ROOT.startsWith("/");
 let FILES: Record<string, string> = {};
 /** Dış adres → sitenin kendi klasöründeki yedek (public/workshop, özetsiz ad). */
 const BACKUP = new Map<string, string>();
 const asset = (rel: string) => {
-  if (LOCAL) return `${ROOT}/${rel}`;
   const h = FILES[rel];
+  if (LOCAL) return `${ROOT}/${rel}${h ? `?v=${h}` : ""}`;
   const url = `${ROOT}/${h ? rel.replace(/(\.[^./]+)$/, `-${h}$1`) : rel}`;
   BACKUP.set(url, `/workshop/${rel}`);
   return url;
@@ -191,7 +190,7 @@ const accFiles = (a: AccessoryLayer) =>
   );
 
 export async function fetchManifest(): Promise<Manifest> {
-  const r = await fetch(LOCAL ? `${ROOT}/manifest.json` : "/workshop-manifest.json", { cache: "no-cache" });
+  const r = await fetch(LOCAL && process.env.NODE_ENV === "development" ? `${ROOT}/manifest.json` : "/workshop-manifest.json", { cache: "no-cache" });
   if (!r.ok) throw new Error("Atölye kataloğu yüklenemedi");
   const m = (await r.json()) as Manifest;
   FILES = m.files ?? {};

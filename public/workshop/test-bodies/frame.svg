@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PNR atölye TEST gövdesi: Burslu çanta — test çizimi. scripts/make-test-bodies.mjs tarafından üretildi, elle düzenlemeyin. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="633" height="520" viewBox="0 0 633 520">
+  <defs>
+    
+    <radialGradient id="tex" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#5b6585"/>
+      <stop offset="0.55" stop-color="#24315c"/>
+      <stop offset="1" stop-color="#17203c"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="0.5" stop-color="#c79a35"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+    <linearGradient id="vol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="0.12" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.88" stop-color="#000" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.28"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M4 0 L24 0 C27 2.5 28.4 8 27.6 14 Q26.6 22 14 22 Q1.4 22 0.4 14 C-0.4 8 1 2.5 4 0 Z"/></clipPath>
+  </defs>
+  <g transform="scale(20) translate(1.822 2)">
+    <path d="M4 0 L24 0 C27 2.5 28.4 8 27.6 14 Q26.6 22 14 22 Q1.4 22 0.4 14 C-0.4 8 1 2.5 4 0 Z" fill="url(#tex)"/>
+    <g clip-path="url(#body)">
+      <path d="M6 0.3 Q4.6 7 3.8 14" fill="none" stroke="#000" stroke-width="0.16" opacity="0.18"/><path d="M6.3 0.3 Q4.9 7 4.1 14" fill="none" stroke="#fff" stroke-width="0.1" opacity="0.1"/><path d="M9 0.3 Q7.6 7 6.8 14" fill="none" stroke="#000" stroke-width="0.16" opacity="0.18"/><path d="M9.3 0.3 Q7.9 7 7.1 14" fill="none" stroke="#fff" stroke-width="0.1" opacity="0.1"/><path d="M12 0.3 Q10.6 7 9.8 14" fill="none" stroke="#000" stroke-width="0.16" opacity="0.18"/><path d="M12.3 0.3 Q10.9 7 10.1 14" fill="none" stroke="#fff" stroke-width="0.1" opacity="0.1"/><path d="M16 0.3 Q17.4 7 18.2 14" fill="none" stroke="#000" stroke-width="0.16" opacity="0.18"/><path d="M16.3 0.3 Q17.7 7 18.5 14" fill="none" stroke="#fff" stroke-width="0.1" opacity="0.1"/><path d="M19 0.3 Q20.4 7 21.2 14" fill="none" stroke="#000" stroke-width="0.16" opacity="0.18"/><path d="M19.3 0.3 Q20.7 7 21.5 14" fill="none" stroke="#fff" stroke-width="0.1" opacity="0.1"/><path d="M22 0.3 Q23.4 7 24.2 14" fill="none" stroke="#000" stroke-width="0.16" opacity="0.18"/><path d="M22.3 0.3 Q23.7 7 24.5 14" fill="none" stroke="#fff" stroke-width="0.1" opacity="0.1"/>
+      <rect x="0.178" y="0" width="27.644" height="22" fill="url(#vol)"/>
+      <rect x="0.178" y="0" width="27.644" height="22" fill="url(#side)"/>
+    </g>
+    <path d="M4 0 L24 0 C27 2.5 28.4 8 27.6 14 Q26.6 22 14 22 Q1.4 22 0.4 14 C-0.4 8 1 2.5 4 0 Z" fill="none" stroke="#141b33" stroke-width="0.07" stroke-linejoin="round"/>
+    
+  </g>
+</svg>

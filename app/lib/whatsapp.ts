@@ -3,10 +3,10 @@ import { formatPrice } from "./price";
 import type { SavedDesign } from "./types";
 
 /**
- * Sipariş taleplerinin gittiği WhatsApp numarası (905xxxxxxxxx). Boşsa sepet
- * üyelikle çalışan sipariş formunu gösterir. Numara .env.local'dadır.
+ * Sipariş taleplerinin gittiği WhatsApp numarası (905xxxxxxxxx). Ayar hiç yoksa
+ * mağazanın telefonu; ayar boş bırakılırsa sepet üyelikli sipariş formunu gösterir.
  */
-export const ORDER_WHATSAPP = (process.env.NEXT_PUBLIC_ORDER_WHATSAPP ?? "").replace(/\D/g, "");
+export const ORDER_WHATSAPP = (process.env.NEXT_PUBLIC_ORDER_WHATSAPP ?? BUSINESS.phoneHref).replace(/\D/g, "");
 
 interface Line {
   id: string;

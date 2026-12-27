@@ -1,5 +1,14 @@
-import { fetchList } from "./api";
+import packagedCategories from "@/public/veri/kategoriler.json";
+import packagedProducts from "@/public/veri/urunler.json";
+import { fetchJson, fetchList } from "./api";
 import type { Category, Product } from "./types";
+
+/**
+ * Ürünler ve kategoriler sitenin içindeki listeden okunur (public/veri); backend
+ * kapalıyken de mağaza dolu açılır. Yenilemek için: atolye-pilot-kaynak/yayin/
+ * veri-guncelle.mjs. KATALOG=api ise doğrudan backend'den gelir (next.config.ts ile aynı kural).
+ */
+const PACKAGED = process.env.KATALOG !== "api";
 
 /**
  * ÖNEMLİ — backend'in yayındaki sürümüyle ilgili not
@@ -16,11 +25,20 @@ import type { Category, Product } from "./types";
  */
 
 // "katalog" etiketi: yönetimde değişiklik olunca lib/shopRefresh.ts hepsini tazeler.
-export const getCategories = () =>
-  fetchList<Category>("/api/categories", { next: { revalidate: 3600, tags: ["katalog"] } });
+export const getCategories = async (): Promise<Category[]> =>
+  PACKAGED
+    ? (packagedCategories as Category[])
+    : fetchList<Category>("/api/categories", { next: { revalidate: 3600, tags: ["katalog"] } });
 
-export const getProducts = () =>
-  fetchList<Product>("/api/products", { next: { revalidate: 300, tags: ["katalog"] } });
+export const getProducts = async (): Promise<Product[]> =>
+  PACKAGED
+    ? (packagedProducts as Product[])
+    : fetchList<Product>("/api/products", { next: { revalidate: 300, tags: ["katalog"] } });
+
+export const getProduct = async (productId: string): Promise<Product | null> =>
+  PACKAGED
+    ? ((await getProducts()).find((p) => p.id === productId) ?? null)
+    : fetchJson<Product>(`/api/products/${productId}`, { next: { revalidate: 3600, tags: ["katalog"] } });
 
 export async function getCategoryById(
   categoryId: string,
