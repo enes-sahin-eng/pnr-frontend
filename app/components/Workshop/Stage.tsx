@@ -52,7 +52,6 @@ export default function Stage({
   label,
   busy,
   picture,
-  side,
   below,
 }: {
   source: RefObject<HTMLCanvasElement | null>;
@@ -62,8 +61,6 @@ export default function Stage({
   busy: boolean;
   /** Tuval ve varsa hata yazısı. */
   picture: ReactNode;
-  /** Resmin yanındaki düğmeler; mercek bunların sonuna eklenir. */
-  side: ReactNode;
   /** Resmin hemen altındaki satırlar. */
   below: ReactNode;
 }) {
@@ -180,7 +177,6 @@ export default function Stage({
       </div>
 
       <div className="yan">
-        {side}
         <button
           type="button"
           aria-pressed={on}

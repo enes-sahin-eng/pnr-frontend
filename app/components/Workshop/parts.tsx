@@ -10,11 +10,11 @@ export const toBackup = (e: SyntheticEvent<HTMLImageElement>) => {
   if (local) img.src = local;
 };
 
-/** Yanıp sönen ok: aşağı bakan liste açar, yana bakan öbür parçaya geçirir. */
-export function Arrow({ to }: { to: "asagi" | "yana" }) {
+/** Yanıp sönen aşağı ok: dokununca liste açılır ya da öbür parçaya geçilir. */
+export function Arrow() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="ok">
-      <path d={to === "asagi" ? "m5 9 7 7 7-7" : "m9 5 7 7-7 7"} />
+      <path d="m5 9 7 7 7-7" />
     </svg>
   );
 }
@@ -59,15 +59,5 @@ export function PickCard({
       {info != null && <span className="kart-bilgi">{info}</span>}
       {on && <Check />}
     </button>
-  );
-}
-
-/** "İstemiyorum" kutusunun resmi. */
-export function NoneMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-14 text-soluk" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="m6 18 12-12" />
-    </svg>
   );
 }

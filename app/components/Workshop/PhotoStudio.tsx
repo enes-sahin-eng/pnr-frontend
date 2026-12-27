@@ -3,7 +3,7 @@
 import { formatPrice } from "../../lib/price";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Arrow, NoneMark, PickCard, toBackup } from "./parts";
+import { Arrow, PickCard, toBackup } from "./parts";
 import Stage from "./Stage";
 import Tour, { firstVisit } from "./Tour";
 import type { Lang, Product } from "@/app/lib/types";
@@ -63,15 +63,15 @@ const NATURAL: Record<string, string> = { kot: "#5b7793", hasir: "#d8bd86", seff
 const CARRY: AccKind[] = ["HANDLE", "STRAP", "FRAME"];
 /** Seçim düğmelerinin sırası. */
 const KINDS: AccKind[] = [...CARRY, "CHARM", "FLAP", "LOCK", "BASE"];
-/** Türün resmi, adı, kısa açıklaması, "istemiyorum" yazısı, düğmesi ve alt çubuktaki kısa adı: [Türkçe, İngilizce]. */
-const KIND_TEXT: Record<AccKind, { image: string; name: [string, string]; info: [string, string]; none: [string, string]; ask: [string, string]; short: [string, string] }> = {
-  HANDLE: { image: "/home/parca/handle.webp", name: ["Kulp", "Handle"], info: ["Elde taşınır", "Carry by hand"], none: ["Kulp olmasın", "No handle"], ask: ["Kulp seç", "Pick a handle"], short: ["Kulp", "Handle"] },
-  STRAP: { image: "/home/parca/strap.webp", name: ["Askı", "Strap"], info: ["Omuza asılır", "Wear on the shoulder"], none: ["Askı olmasın", "No strap"], ask: ["Askı seç", "Pick a strap"], short: ["Askı", "Strap"] },
-  FRAME: { image: "/home/parca/frame.webp", name: ["Burs", "Frame"], info: ["Ağzı açılıp kapanır", "Snap-shut mouth"], none: ["Burs olmasın", "No frame"], ask: ["Burs seç", "Pick a frame"], short: ["Burs", "Frame"] },
-  FLAP: { image: "/home/parca/flap.webp", name: ["Kapak", "Flap"], info: ["Ağzını örter", "Covers the opening"], none: ["Kapak olmasın", "No flap"], ask: ["Kapak seç", "Pick a flap"], short: ["Kapak", "Flap"] },
-  LOCK: { image: "/home/parca/lock.webp", name: ["Kilit, mıknatıs", "Lock, magnet"], info: ["Ağzını kapatır", "Keeps it closed"], none: ["Kilit olmasın", "No lock"], ask: ["Kilit seç", "Pick a lock"], short: ["Kilit", "Lock"] },
-  CHARM: { image: "/home/parca/charm.webp", name: ["Süs", "Charm"], info: ["Püskül, kiraz, fular", "Tassel, cherry, scarf"], none: ["Süs olmasın", "No charm"], ask: ["Süs seç", "Pick a charm"], short: ["Süs", "Charm"] },
-  BASE: { image: "/home/parca/base.webp", name: ["Taban", "Base"], info: ["Altını sağlam tutar", "Firm bottom"], none: ["Taban olmasın", "No base"], ask: ["Taban seç", "Pick a base"], short: ["Taban", "Base"] },
+/** Türün resmi, adı, kısa açıklaması, düğmesi ve alt çubuktaki kısa adı: [Türkçe, İngilizce]. */
+const KIND_TEXT: Record<AccKind, { image: string; name: [string, string]; info: [string, string]; ask: [string, string]; short: [string, string] }> = {
+  HANDLE: { image: "/home/parca/handle.webp", name: ["Kulp", "Handle"], info: ["Elde taşınır", "Carry by hand"], ask: ["Kulp seç", "Pick a handle"], short: ["Kulp", "Handle"] },
+  STRAP: { image: "/home/parca/strap.webp", name: ["Askı", "Strap"], info: ["Omuza asılır", "Wear on the shoulder"], ask: ["Askı seç", "Pick a strap"], short: ["Askı", "Strap"] },
+  FRAME: { image: "/home/parca/frame.webp", name: ["Burs", "Frame"], info: ["Ağzı açılıp kapanır", "Snap-shut mouth"], ask: ["Burs seç", "Pick a frame"], short: ["Burs", "Frame"] },
+  FLAP: { image: "/home/parca/flap.webp", name: ["Kapak", "Flap"], info: ["Ağzını örter", "Covers the opening"], ask: ["Kapak seç", "Pick a flap"], short: ["Kapak", "Flap"] },
+  LOCK: { image: "/home/parca/lock.webp", name: ["Kilit, mıknatıs", "Lock, magnet"], info: ["Ağzını kapatır", "Keeps it closed"], ask: ["Kilit seç", "Pick a lock"], short: ["Kilit", "Lock"] },
+  CHARM: { image: "/home/parca/charm.webp", name: ["Süs", "Charm"], info: ["Püskül, kiraz, fular", "Tassel, cherry, scarf"], ask: ["Süs seç", "Pick a charm"], short: ["Süs", "Charm"] },
+  BASE: { image: "/home/parca/base.webp", name: ["Taban", "Base"], info: ["Altını sağlam tutar", "Firm bottom"], ask: ["Taban seç", "Pick a base"], short: ["Taban", "Base"] },
 };
 
 /** Takılış seçenekleri, ekrandaki sırasıyla [Türkçe, İngilizce]. Hangileri görüneceğini parça belirler. */
@@ -492,16 +492,19 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   const toned = listKind && picked(listKind);
   const tones = (toned?.colors?.length ?? 0) > 1 ? toned!.colors! : [];
 
-  /** Seçim düğmeleri (telefonda altta sabit çubuk, bilgisayarda sağda kutular): parça seçiliyse kendi resmi, değilse türün resmi ve artı işareti. */
-  const tiles: { to: Picker; label: string; short: string; image: string; empty: boolean }[] = [
-    { to: "canta", label: t("Çanta seç", "Pick a bag"), short: t("Çanta", "Bag"), image: bagThumb(bag, fabric), empty: false },
-    ...KINDS.filter(has).map((k) => {
-      const a = picked(k);
-      return { to: pickerOf(k), label: t(...KIND_TEXT[k].ask), short: t(...KIND_TEXT[k].short), image: a ? accThumb(a) : KIND_TEXT[k].image, empty: !a };
-    }),
+  /** Çantanın kendisi: ne, ne renk, neyden. Telefonda alttaki çubuğun, bilgisayarda sağdaki alanın ilk sırası. */
+  const basics: { to: Picker; label: string; value: string; image: ReactNode }[] = [
+    { to: "canta", label: t("Çanta", "Bag"), value: n(bagName(bag, fabric)), image: thumb(bagThumb(bag, fabric)) },
+    { to: "renk", label: t("Renk", "Colour"), value: n(colorName), image: <span className="doku" style={{ backgroundColor: tone }} /> },
+    { to: "malzeme", label: bag.fabrics?.length ? t("İp, deri", "Fabric") : t("İp", "Yarn"), value: n(surfaceLabel), image: doku(surface) },
   ];
+  /** Aksesuar düğmeleri: parça seçiliyse kendi resmi, değilse türün resmi ve artı işareti. */
+  const tiles = KINDS.filter(has).map((k) => {
+    const a = picked(k);
+    return { to: pickerOf(k), label: t(...KIND_TEXT[k].ask), short: t(...KIND_TEXT[k].short), image: a ? accThumb(a) : KIND_TEXT[k].image, empty: !a };
+  });
 
-  /** Ürün listesi: "istemiyorum" kutusu, ürünler, daha fazla düğmesi. */
+  /** Ürün listesi: ürünler ve daha fazla düğmesi. Seçili ürüne bir daha dokununca çıkar. */
   const productList = (listKind: AccKind) => {
     const rival = selected.find((a) => (EXCLUSIVE[listKind] ?? []).includes(a.kind));
     return (
@@ -548,14 +551,13 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
           </p>
         )}
         <div className="kartlar">
-          {!q && material === ALL && <PickCard on={!picked(listKind)} onPick={() => drop(listKind)} image={<NoneMark />} name={t(...KIND_TEXT[listKind].none)} />}
           {shown.slice(0, limit).map((a) => {
             const price = priceOf(a);
             return (
               <PickCard
                 key={a.id}
                 on={chosen[a.kind] === a.id}
-                onPick={() => pick(a)}
+                onPick={() => (chosen[a.kind] === a.id ? drop(a.kind) : pick(a))}
                 image={accThumb(a)}
                 lazy
                 name={n(a.name)}
@@ -596,26 +598,6 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
             )}
           </>
         }
-        side={
-          <>
-            <button type="button" id="ac-renk" onClick={() => open("renk")} className="yan-dugme">
-              <span className="yan-resim" style={{ backgroundColor: tone }} />
-              <span>
-                {t("Renk", "Colour")}
-                <span className="yan-secili">{n(colorName)}</span>
-              </span>
-              <Arrow to="asagi" />
-            </button>
-            <button type="button" id="ac-malzeme" onClick={() => open("malzeme")} className="yan-dugme">
-              <span className="yan-resim">{doku(surface)}</span>
-              <span>
-                {bag.fabrics?.length ? t("İp, deri", "Material") : t("İp türü", "Yarn")}
-                <span className="yan-secili">{n(surfaceLabel)}</span>
-              </span>
-              <Arrow to="asagi" />
-            </button>
-          </>
-        }
         below={
           placing && (
             <div id="ac-yer" role="group" aria-label={t(...KIND_TEXT[placing.kind].name)} className="yerler">
@@ -627,7 +609,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
                   onClick={() => setPlacingKind(nextPlacing.kind)}
                 >
                   {t(...KIND_TEXT[placing.kind].name)}
-                  <Arrow to="yana" />
+                  <Arrow />
                 </button>
               ) : (
                 <span>{t(...KIND_TEXT[placing.kind].name)}</span>
@@ -657,6 +639,18 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
               <h2 id="atolye-soru" className="soru">
                 {title}
               </h2>
+              <div className="ana-tuslar">
+                {basics.map((x) => (
+                  <button key={x.to} type="button" id={`ac-${x.to}`} onClick={() => open(x.to)} className="ana-tus">
+                    <span className="ana-resim">{x.image}</span>
+                    <span className="ana-ad">
+                      {x.label}
+                      <span className="ana-secili">{x.value}</span>
+                    </span>
+                    <Arrow />
+                  </button>
+                ))}
+              </div>
               <div className="tuslar">
                 {tiles.map((x) => (
                   <button key={x.to} type="button" id={`ac-${x.to}`} onClick={() => open(x.to)} className="tus">
@@ -760,7 +754,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
             <h2 id="atolye-soru" ref={heading} tabIndex={-1} className="soru">
               {title}
             </h2>
-            {listKind && <p className="liste-bilgi">{t(...KIND_TEXT[listKind].info)}</p>}
+            {listKind && <p className="liste-bilgi">{picked(listKind) ? t("Çıkarmak için seçtiğine bir daha dokun.", "Tap your choice again to take it off.") : t(...KIND_TEXT[listKind].info)}</p>}
             {screen === "canta" && (
               <div className="kartlar">
                 {bags.map((b) => (
