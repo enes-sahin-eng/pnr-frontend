@@ -192,11 +192,9 @@ export default function Navbar({
           <nav aria-label={tr ? "Telefon menüsü" : "Mobile menu"} className="mm-liste">
             <Link href={`/${lang}`} aria-current={current(`/${lang}`)}>
               {dict.home || "Ana Sayfa"}
-              <Icon d="m9 5 7 7-7 7" />
             </Link>
             <Link href={`/${lang}/products`} aria-current={current(`/${lang}/products`)}>
               {dict.products || "Tüm Ürünler"}
-              <Icon d="m9 5 7 7-7 7" />
             </Link>
             {categories.length > 0 && (
               <details>
@@ -216,7 +214,6 @@ export default function Navbar({
             <Link href={`/${lang}/cart`} aria-current={current(`/${lang}/cart`)}>
               {dict.cart || "Sepet"}
               {cartCount > 0 && <span className="mm-adet">{cartCount}</span>}
-              <Icon d="m9 5 7 7-7 7" />
             </Link>
           </nav>
 
