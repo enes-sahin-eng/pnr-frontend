@@ -22,6 +22,23 @@ export function firstVisit(): boolean {
   }
 }
 
+const PRESSED = "atolye-dugme";
+
+/** Bu tarayıcıda "Neyi değiştirelim?" satırına hiç basıldı mı? Depolama kapalıysa basılmış sayılır. */
+export function openerPressed(): boolean {
+  try {
+    return localStorage.getItem(PRESSED) === "1";
+  } catch {
+    return true;
+  }
+}
+
+export function rememberPress() {
+  try {
+    localStorage.setItem(PRESSED, "1");
+  } catch {}
+}
+
 type Text = [tr: string, en: string];
 /** Telefonda seçim düğmelerini açan satır; bilgisayarda görünmez, adımı da çıkmaz. */
 const OPENER = "#ac-dugme";

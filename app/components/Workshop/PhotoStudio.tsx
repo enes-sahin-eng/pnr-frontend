@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Arrow, PickCard, toBackup } from "./parts";
 import Stage from "./Stage";
-import Tour, { firstVisit } from "./Tour";
+import Tour, { firstVisit, openerPressed, rememberPress } from "./Tour";
 import type { Lang, Product } from "@/app/lib/types";
 import { useNames } from "@/app/lib/useNames";
 import type { YarnType } from "@/app/workshop/engine/types";
@@ -128,6 +128,8 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   const [touring, setTouring] = useState(false);
   /** Telefonda seçim düğmeleri açık mı; kapalıyken resim büyür. Bilgisayarda düğmeler hep açıktır. */
   const [panel, setPanel] = useState(false);
+  /** Tanıtımdan sonra "Neyi değiştirelim?" satırını gösteren ok; müşteri satıra basana kadar durur. */
+  const [pointing, setPointing] = useState(false);
   const [screen, setScreen] = useState<Picker | null>(null);
   /** Listede kaç ürün açık; listeye girerken seçili olan ürün başa alınır. */
   const [limit, setLimit] = useState(PAGE);
@@ -301,7 +303,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (!ready || screen !== null) return;
     const timer = setTimeout(() => {
-      if (!firstVisit()) return;
+      if (!firstVisit()) return setPointing(!openerPressed());
       setPanel(false);
       setTouring(true);
     }, 500);
@@ -427,6 +429,12 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
       }
       return next;
     });
+  }
+
+  function pressOpener() {
+    setPanel(!panel);
+    setPointing(false);
+    rememberPress();
   }
 
   function drop(kind: AccKind) {
@@ -585,7 +593,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   };
 
   return (
-    <div className="atolye" ref={root} data-liste={screen ? "acik" : undefined} data-panel={panel ? "acik" : undefined}>
+    <div className="atolye" ref={root} data-liste={screen ? "acik" : undefined} data-panel={panel ? "acik" : undefined} data-isaret={pointing && !touring ? "acik" : undefined}>
       <Stage
         source={canvasRef}
         lang={lang}
@@ -643,11 +651,19 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
       {screen === null ? (
         <section className="atolye-panel" aria-labelledby="atolye-soru">
           <div className="takim">
+            {pointing && !touring && (
+              <span aria-hidden className="bas-isaret">
+                <span>{t("Buraya dokun", "Tap here")}</span>
+                <svg viewBox="0 0 40 40">
+                  <path d="M20 4v30M7 21l13 13 13-13" />
+                </svg>
+              </span>
+            )}
             <div className="cubuk">
               <h2 id="atolye-soru" className="soru">
                 {title}
               </h2>
-              <button type="button" id="ac-dugme" aria-expanded={panel} aria-controls="ac-dugmeler" onClick={() => setPanel(!panel)} className="cubuk-ac">
+              <button type="button" id="ac-dugme" aria-expanded={panel} aria-controls="ac-dugmeler" onClick={pressOpener} className="cubuk-ac">
                 {title}
                 <Arrow />
               </button>
@@ -865,6 +881,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
           onEnd={() => {
             setTouring(false);
             setPanel(false);
+            setPointing(true);
           }}
         />
       )}

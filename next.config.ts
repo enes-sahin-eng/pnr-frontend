@@ -13,6 +13,8 @@ const API_ORIGIN = (
 // Ürün listesi sitenin içinde (public/veri): backend uyusa da mağaza açılır.
 // Yönetim panelindeki değişiklikler hemen görünsün istenirse KATALOG=api.
 const PACKAGED = process.env.KATALOG !== "api";
+// Yalnız okuma sitedeki listeden döner: panelin yazma istekleri (POST) gövde taşır, onlar backend'e geçer.
+const READ_ONLY = { missing: [{ type: "header" as const, key: "content-type" }] };
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -60,9 +62,9 @@ const nextConfig: NextConfig = {
     return [
       ...(PACKAGED
         ? [
-            { source: "/api/products", destination: "/veri/urunler.json" },
-            { source: "/api/categories", destination: "/veri/kategoriler.json" },
-            { source: "/api/workshop/yarns", destination: "/veri/ipler.json" },
+            { source: "/api/products", destination: "/veri/urunler.json", ...READ_ONLY },
+            { source: "/api/categories", destination: "/veri/kategoriler.json", ...READ_ONLY },
+            { source: "/api/workshop/yarns", destination: "/veri/ipler.json", ...READ_ONLY },
           ]
         : []),
       {
