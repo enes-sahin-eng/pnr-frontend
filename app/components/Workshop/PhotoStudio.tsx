@@ -126,6 +126,8 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const [touring, setTouring] = useState(false);
+  /** Telefonda seçim düğmeleri açık mı; kapalıyken resim büyür. Bilgisayarda düğmeler hep açıktır. */
+  const [panel, setPanel] = useState(false);
   const [screen, setScreen] = useState<Picker | null>(null);
   /** Listede kaç ürün açık; listeye girerken seçili olan ürün başa alınır. */
   const [limit, setLimit] = useState(PAGE);
@@ -298,7 +300,11 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   // İlk girene tanıtım bir kez, çanta ekrana gelince; bir liste açıksa ana ekrana dönülünce çıkar.
   useEffect(() => {
     if (!ready || screen !== null) return;
-    const timer = setTimeout(() => firstVisit() && setTouring(true), 500);
+    const timer = setTimeout(() => {
+      if (!firstVisit()) return;
+      setPanel(false);
+      setTouring(true);
+    }, 500);
     return () => clearTimeout(timer);
   }, [ready, screen]);
 
@@ -351,13 +357,15 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   /** Listeyi açar ya da ana ekrana döner; çanta görünecek şekilde başa gider. */
   const arrive = useCallback((s: Picker | null) => {
     setScreen(s);
+    setPanel(false);
     setMaterial(ALL);
     setQuery("");
     setLimit(PAGE);
     requestAnimationFrame(() => {
       const el = root.current;
       if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - (document.querySelector("header")?.offsetHeight ?? 0) - 8) });
-      (s ? heading.current : document.getElementById(`ac-${opener.current}`))?.focus({ preventScroll: true });
+      const from = document.getElementById(`ac-${opener.current}`);
+      (s ? heading.current : from?.offsetParent ? from : document.getElementById("ac-dugme"))?.focus({ preventScroll: true });
     });
   }, []);
   function open(s: Picker) {
@@ -577,7 +585,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   };
 
   return (
-    <div className="atolye" ref={root} data-liste={screen ? "acik" : undefined}>
+    <div className="atolye" ref={root} data-liste={screen ? "acik" : undefined} data-panel={panel ? "acik" : undefined}>
       <Stage
         source={canvasRef}
         lang={lang}
@@ -639,29 +647,35 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
               <h2 id="atolye-soru" className="soru">
                 {title}
               </h2>
-              <div className="ana-tuslar">
-                {basics.map((x) => (
-                  <button key={x.to} type="button" id={`ac-${x.to}`} onClick={() => open(x.to)} className="ana-tus">
-                    <span className="ana-resim">{x.image}</span>
-                    <span className="ana-ad">
-                      {x.label}
-                      <span className="ana-secili">{x.value}</span>
-                    </span>
-                    <Arrow />
-                  </button>
-                ))}
-              </div>
-              <div className="tuslar">
-                {tiles.map((x) => (
-                  <button key={x.to} type="button" id={`ac-${x.to}`} onClick={() => open(x.to)} className="tus">
-                    <span className="tus-resim">
-                      {thumb(x.image)}
-                      {x.empty && <Plus />}
-                    </span>
-                    <span className="max-lg:hidden">{x.label}</span>
-                    <span className="lg:hidden">{x.short}</span>
-                  </button>
-                ))}
+              <button type="button" id="ac-dugme" aria-expanded={panel} aria-controls="ac-dugmeler" onClick={() => setPanel(!panel)} className="cubuk-ac">
+                {title}
+                <Arrow />
+              </button>
+              <div id="ac-dugmeler" className="cubuk-ic">
+                <div className="ana-tuslar">
+                  {basics.map((x) => (
+                    <button key={x.to} type="button" id={`ac-${x.to}`} onClick={() => open(x.to)} className="ana-tus">
+                      <span className="ana-resim">{x.image}</span>
+                      <span className="ana-ad">
+                        {x.label}
+                        <span className="ana-secili">{x.value}</span>
+                      </span>
+                      <Arrow />
+                    </button>
+                  ))}
+                </div>
+                <div className="tuslar">
+                  {tiles.map((x) => (
+                    <button key={x.to} type="button" id={`ac-${x.to}`} onClick={() => open(x.to)} className="tus">
+                      <span className="tus-resim">
+                        {thumb(x.image)}
+                        {x.empty && <Plus />}
+                      </span>
+                      <span className="max-lg:hidden">{x.label}</span>
+                      <span className="lg:hidden">{x.short}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -739,6 +753,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
                 type="button"
                 onClick={() => {
                   window.scrollTo({ top: 0, behavior: "instant" });
+                  setPanel(false);
                   setTouring(true);
                 }}
                 className="nasil"
@@ -843,7 +858,16 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
           </div>
         </section>
       )}
-      {touring && screen === null && <Tour t={t} onEnd={() => setTouring(false)} />}
+      {touring && screen === null && (
+        <Tour
+          t={t}
+          onPanel={setPanel}
+          onEnd={() => {
+            setTouring(false);
+            setPanel(false);
+          }}
+        />
+      )}
     </div>
   );
 }

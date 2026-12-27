@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
  */
 
 /** Tanıtıma önemli bir adım eklenince sayı artar; eskisini görenlere bir kez daha çıkar. */
-const SEEN = "atolye-tanitim-2";
+const SEEN = "atolye-tanitim-3";
 
 /** Tanıtım bu tarayıcıda daha önce çıktı mı? Bakılınca çıkmış sayılır; depolama kapalıysa hiç çıkmaz. */
 export function firstVisit(): boolean {
@@ -23,7 +23,10 @@ export function firstVisit(): boolean {
 }
 
 type Text = [tr: string, en: string];
+/** Telefonda seçim düğmelerini açan satır; bilgisayarda görünmez, adımı da çıkmaz. */
+const OPENER = "#ac-dugme";
 const STEPS: { on: string; title: Text; text: Text }[] = [
+  { on: OPENER, title: ["Buradan başla", "Start here"], text: ["Dokununca çantalar, renkler ve aksesuarlar açılır.", "Tap to see the bags, colours and accessories."] },
   { on: "#ac-canta", title: ["Önce çantanı seç", "Start with the bag"], text: ["Buraya dokununca çantalar açılır.", "All the bags open when you tap here."] },
   {
     on: "[id^='ac-parca-']",
@@ -87,10 +90,10 @@ function placeOf(s: Spot, width: number): { card: CSSProperties; arrow?: CSSProp
     : { card: { left, top: s.y + s.h + GAP }, arrow: { left: middle - 20, top: s.y + s.h + 10, rotate: "180deg" } };
 }
 
-export default function Tour({ t, onEnd }: { t: (tr: string, en: string) => string; onEnd: () => void }) {
+export default function Tour({ t, onPanel, onEnd }: { t: (tr: string, en: string) => string; /** Seçim düğmelerini açar ya da kapatır. */ onPanel: (open: boolean) => void; onEnd: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
-  // Takılı parça yoksa yer satırı da yoktur; o adım atlanır.
-  const [steps] = useState(() => STEPS.filter((s) => spotOf(s.on)));
+  // Takılı parça yoksa yer satırı da yoktur; o adım atlanır. Kapalı duran düğmeler sırası gelince açılır.
+  const [steps] = useState(() => STEPS.filter((s) => (s.on === OPENER ? spotOf(s.on) : document.querySelector(s.on))));
   const [at, setAt] = useState(0);
   const [spot, setSpot] = useState<Spot | null>(null);
   const step = steps[at];
@@ -120,7 +123,11 @@ export default function Tour({ t, onEnd }: { t: (tr: string, en: string) => stri
   }, [step]);
 
   const end = () => box.current?.close();
-  const next = () => (last ? end() : setAt(at + 1));
+  const next = () => {
+    if (last) return end();
+    onPanel(steps[at + 1].on !== OPENER);
+    setAt(at + 1);
+  };
 
   const width = spot ? Math.min(352, spot.W - 32) : 0;
   const place = spot && placeOf(spot, width);

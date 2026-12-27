@@ -1594,6 +1594,10 @@
     min-width: 0;
   }
 
+  /* Telefonda düğmeleri açan satır. */
+  .cubuk-ac {
+    display: none;
+  }
   /* Çantanın kendisi: çanta, renk, ip. */
   .ana-tuslar {
     display: grid;
@@ -1949,7 +1953,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .ok,
-    .ana-tus > .ok path {
+    .ok path {
       animation: none;
     }
   }
@@ -2071,7 +2075,7 @@
     .atolye {
       display: block;
     }
-    /* Ana ekran: ekran boyu çanta, altında renk ve ip, tek sepet düğmesi. İlk bakışta hepsi sığar. */
+    /* Ana ekran: ekran boyu çanta, altında takılış satırı, düğmeleri açan satır ve sepet. Düğmeler açılınca resim o kadar kısalır. */
     .atolye-sahne {
       position: static;
       display: block;
@@ -2079,10 +2083,36 @@
     }
     .atolye-tuval {
       width: auto;
-      height: clamp(230px, calc(100svh - var(--ust) - 21.4rem - env(safe-area-inset-bottom)), 640px);
+      height: clamp(210px, calc(100svh - var(--ust) - var(--alt-pay) - env(safe-area-inset-bottom)), 860px);
+      transition: height 220ms ease-out;
+      container-type: size;
       margin-inline: calc(var(--kenar) * -1);
       aspect-ratio: auto;
       border-radius: 0 0 28px 28px;
+    }
+    .atolye {
+      --alt-pay: 13.1rem;
+    }
+    .atolye[data-panel] {
+      --alt-pay: 21.9rem;
+    }
+    :root:has(.tanitim) .atolye-tuval {
+      transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .atolye-tuval {
+        transition: none;
+      }
+    }
+    /* Resmin iki yanı hep boştur: dar ekranda oradan kırpılır, çanta büyür. */
+    .atolye-tuval > canvas {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(120cqw, 100cqh);
+      height: min(120cqw, 100cqh);
+      max-width: none;
+      translate: -50% -50%;
     }
     /* Yanda yalnız mercek var; telefonda resim parmakla büyür. */
     .yan {
@@ -2107,6 +2137,9 @@
     :root:has(.atolye) body {
       padding-bottom: calc(10rem + env(safe-area-inset-bottom));
     }
+    :root:has(.atolye[data-panel]) body {
+      padding-bottom: calc(18rem + env(safe-area-inset-bottom));
+    }
     /* Altta sabit iki kat: koyu zeminde değiştirilecekler, beyazda toplam ve sepet. */
     .takim {
       position: fixed;
@@ -2118,17 +2151,42 @@
     .cubuk {
       max-width: 40rem;
       margin-inline: auto;
-      padding: 0.6rem 0.6rem 0.7rem;
     }
     .cubuk .soru {
-      margin-bottom: 0.5rem;
-      font-family: inherit;
-      font-size: 1.05rem;
+      display: none;
+    }
+    .cubuk-ac {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      min-height: 54px;
+      font-size: 1.15rem;
       font-weight: 600;
-      letter-spacing: 0;
-      line-height: 1.2;
-      text-align: center;
       color: #fff5f1;
+    }
+    .cubuk-ac > .ok {
+      width: 26px;
+      height: 26px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #fff5f1;
+      stroke-width: 3.2;
+      animation: none;
+      transition: rotate 200ms;
+    }
+    .cubuk-ac > .ok path {
+      animation: ok-yan 1.5s ease-in-out infinite;
+    }
+    .cubuk-ac[aria-expanded="true"] > .ok {
+      rotate: 180deg;
+    }
+    .cubuk-ic {
+      padding: 0 0.6rem 0.7rem;
+    }
+    .atolye:not([data-panel]) .cubuk-ic {
+      display: none;
     }
     .ana-tuslar,
     .tuslar {
@@ -2190,23 +2248,19 @@
         letter-spacing: -0.02em;
       }
     }
-    @media (max-height: 699px) {
-      .cubuk .soru {
-        position: absolute;
-        clip-path: inset(50%);
-      }
-      .atolye:not([data-liste]) .atolye-tuval {
-        height: clamp(230px, calc(100svh - var(--ust) - 19.5rem - env(safe-area-inset-bottom)), 640px);
-      }
-    }
     /* Yan tutulan telefon: hepsi tek sırada. */
     @media (max-height: 499px) and (min-width: 640px) {
       .cubuk {
+        max-width: 56rem;
+      }
+      .cubuk-ac {
+        min-height: 48px;
+      }
+      .cubuk-ic {
         display: flex;
         align-items: center;
         gap: 0.4rem;
-        max-width: 56rem;
-        padding-block: 0.4rem;
+        padding-bottom: 0.4rem;
       }
       .ana-tuslar {
         flex: 4;
