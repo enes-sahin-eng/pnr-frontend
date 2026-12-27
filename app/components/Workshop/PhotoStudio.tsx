@@ -1,8 +1,11 @@
 "use client";
 
 import { formatPrice } from "../../lib/price";
-import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
-import Loupe from "./Loupe";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Arrow, NoneMark, PickCard, toBackup } from "./parts";
+import Stage from "./Stage";
+import Tour, { firstVisit } from "./Tour";
 import type { Lang, Product } from "@/app/lib/types";
 import { useNames } from "@/app/lib/useNames";
 import type { YarnType } from "@/app/workshop/engine/types";
@@ -11,13 +14,13 @@ import { fetchPublishedYarns } from "@/app/workshop/api";
 import {
   ACC_KINDS,
   accThumb,
-  backupOf,
   bagThumb,
   DEFAULT_COLORS,
   defaultAccColor,
   FABRICS,
   fetchManifest,
   fits,
+  mountOf,
   preload,
   renderScene,
   sceneAssets,
@@ -30,21 +33,18 @@ import {
   type Manifest,
   type YarnColor,
 } from "@/app/workshop/photoStudio";
+import type { Mount } from "@/app/workshop/mount";
 
 /*
- * Müşterinin tasarım atölyesi: çanta, aksesuarlar (kategoriye göre, her
- * türden bir tane), malzeme (ip, deri, kumaş…) ve rengi seçilir; önizleme gerçek fotoğraflardan
- * tarayıcıda birleştirilir. Katalog public/workshop/manifest.json'dan gelir.
+ * Müşterinin tasarım atölyesi. Ana ekranda çanta hep durur: yanında rengi ve
+ * ipi, altında çanta, kulp, süs gibi parçaların düğmeleri. Bir düğmeye basınca
+ * yalnız onun seçenekleri açılır, "Tamam" ya da "Geri" seçilenle ana ekrana
+ * döner. Önizleme gerçek fotoğraflardan tarayıcıda birleştirilir; katalog
+ * public/workshop/manifest.json'dan gelir.
  */
 
 const OUR_BRAND = "pnrcantaksesuar";
 const ALL = "Hepsi";
-/** Küçük resim dış depodan gelmezse sitedeki yedeğine geçer (bir kez). */
-const toBackup = (e: SyntheticEvent<HTMLImageElement>) => {
-  const img = e.currentTarget;
-  const local = backupOf(img.getAttribute("src") ?? "");
-  if (local) img.src = local;
-};
 /** Aynı anda takılmayan çiftler: çanta ya elde (kulp) ya omuzda (askı) taşınır. */
 const EXCLUSIVE: Partial<Record<AccKind, AccKind[]>> = {
   HANDLE: ["STRAP", "FRAME"],
@@ -54,11 +54,48 @@ const EXCLUSIVE: Partial<Record<AccKind, AccKind[]>> = {
   LOCK: ["FLAP"],
 };
 
-/** Boyanmamış (asıl) rengin düğmede gösterilen tonu. */
 /** "Örgü Tote" deri seçiliyken yalnız "Tote" olur. */
 const bagName = (b: BagPhoto, fabric: FabricType | null) => (fabric ? b.name.replace(/^Örgü /, "") : b.name);
+/** Boyanmamış (asıl) rengin düğmede gösterilen tonu. */
 const NATURAL: Record<string, string> = { kot: "#5b7793", hasir: "#d8bd86", seffaf: "#eef3f5" };
 
+/** Çantayı taşıyan parçalar: biri seçilince öbürü çıkar. Takılış düğmeleri bunlarındır. */
+const CARRY: AccKind[] = ["HANDLE", "STRAP", "FRAME"];
+/** Seçim düğmelerinin sırası. */
+const KINDS: AccKind[] = [...CARRY, "CHARM", "FLAP", "LOCK", "BASE"];
+/** Türün resmi, adı, kısa açıklaması, "istemiyorum" yazısı, düğmesi ve alt çubuktaki kısa adı: [Türkçe, İngilizce]. */
+const KIND_TEXT: Record<AccKind, { image: string; name: [string, string]; info: [string, string]; none: [string, string]; ask: [string, string]; short: [string, string] }> = {
+  HANDLE: { image: "/home/parca/handle.webp", name: ["Kulp", "Handle"], info: ["Elde taşınır", "Carry by hand"], none: ["Kulp olmasın", "No handle"], ask: ["Kulp seç", "Pick a handle"], short: ["Kulp", "Handle"] },
+  STRAP: { image: "/home/parca/strap.webp", name: ["Askı", "Strap"], info: ["Omuza asılır", "Wear on the shoulder"], none: ["Askı olmasın", "No strap"], ask: ["Askı seç", "Pick a strap"], short: ["Askı", "Strap"] },
+  FRAME: { image: "/home/parca/frame.webp", name: ["Burs", "Frame"], info: ["Ağzı açılıp kapanır", "Snap-shut mouth"], none: ["Burs olmasın", "No frame"], ask: ["Burs seç", "Pick a frame"], short: ["Burs", "Frame"] },
+  FLAP: { image: "/home/parca/flap.webp", name: ["Kapak", "Flap"], info: ["Ağzını örter", "Covers the opening"], none: ["Kapak olmasın", "No flap"], ask: ["Kapak seç", "Pick a flap"], short: ["Kapak", "Flap"] },
+  LOCK: { image: "/home/parca/lock.webp", name: ["Kilit, mıknatıs", "Lock, magnet"], info: ["Ağzını kapatır", "Keeps it closed"], none: ["Kilit olmasın", "No lock"], ask: ["Kilit seç", "Pick a lock"], short: ["Kilit", "Lock"] },
+  CHARM: { image: "/home/parca/charm.webp", name: ["Süs", "Charm"], info: ["Püskül, kiraz, fular", "Tassel, cherry, scarf"], none: ["Süs olmasın", "No charm"], ask: ["Süs seç", "Pick a charm"], short: ["Süs", "Charm"] },
+  BASE: { image: "/home/parca/base.webp", name: ["Taban", "Base"], info: ["Altını sağlam tutar", "Firm bottom"], none: ["Taban olmasın", "No base"], ask: ["Taban seç", "Pick a base"], short: ["Taban", "Base"] },
+};
+
+/** Takılış seçenekleri, ekrandaki sırasıyla [Türkçe, İngilizce]. Hangileri görüneceğini parça belirler. */
+const PLACES: { mount: Mount; label: [string, string] }[] = [
+  { mount: "ic", label: ["İçten", "Inside"] },
+  { mount: "yan", label: ["Yandan", "Sides"] },
+  { mount: "on", label: ["Önden", "Front"] },
+  { mount: "sol", label: ["Solda", "Left"] },
+  { mount: "orta", label: ["Ortada", "Centre"] },
+  { mount: "sag", label: ["Sağda", "Right"] },
+];
+
+/** Açılan seçim listeleri; adreste #canta, #parca-LOCK gibi durur, telefonun geri tuşu ana ekrana döner. null: ana ekran. */
+type Picker = "canta" | "malzeme" | "renk" | `parca-${AccKind}`;
+const pickerOf = (kind: AccKind): Picker => `parca-${kind}`;
+const PICKERS: string[] = ["canta", "malzeme", "renk", ...KINDS.map(pickerOf)];
+const askedPicker = (): Picker | null => {
+  const h = window.location.hash.slice(1);
+  return PICKERS.includes(h) ? (h as Picker) : null;
+};
+/** Listede ilk gösterilen ürün sayısı ve her "daha fazla"da eklenen. */
+const PAGE = 12;
+/** Açılış rengi: doğal kâğıt ip tonu. */
+const START_COLOR = DEFAULT_COLORS.find((c) => c.name === "Kraft") ?? DEFAULT_COLORS[0];
 
 const same = (s: string) => s;
 const norm = (s: string) => s.toLocaleLowerCase("tr");
@@ -71,23 +108,37 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [bagId, setBagId] = useState("tote");
   const [chosen, setChosen] = useState<Partial<Record<AccKind, string>>>({});
-  const [tab, setTab] = useState<AccKind>("HANDLE");
   const [material, setMaterial] = useState(ALL);
   const [query, setQuery] = useState("");
   const [yarn, setYarn] = useState<YarnType>("kagit_ip");
   /** Örgü dışı malzeme; null: örgü (ip). */
   const [fabric, setFabric] = useState<FabricType | null>(null);
   const [palette, setPalette] = useState<Partial<Record<YarnType, YarnColor[]>>>({});
-  const [color, setColor] = useState<YarnColor>(DEFAULT_COLORS[0]);
+  const [color, setColor] = useState<YarnColor>(START_COLOR);
   /** Aksesuar renkleri: aksesuar id → seçilen rengin adı. */
   const [accColor, setAccColor] = useState<Record<string, string>>({});
+  /** Müşterinin seçtiği takılışlar: aksesuar id → yer; seçilmediyse parçanın gerçekte takıldığı yer. */
+  const [mounts, setMounts] = useState<Record<string, Mount>>({});
+  /** Takılış satırı şu an hangi parçayı gösteriyor; son seçilen parça öne geçer. */
+  const [placingKind, setPlacingKind] = useState<AccKind>("HANDLE");
   const [products, setProducts] = useState<Map<string, Product>>(new Map());
   const [painted, setPainted] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
+  const [touring, setTouring] = useState(false);
+  const [screen, setScreen] = useState<Picker | null>(null);
+  /** Listede kaç ürün açık; listeye girerken seçili olan ürün başa alınır. */
+  const [limit, setLimit] = useState(PAGE);
+  const [pinned, setPinned] = useState<string>();
+  const depth = useRef(0);
+  /** Listeyi açan düğme; dönünce odak ona geri gelir. */
+  const opener = useRef<Picker | null>(null);
+  /** Tasarım ilk hâlinden değişti mi; değişmeden adres uzatılmaz. */
+  const firstQuery = useRef<string | null>("");
+  const root = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const addToCart = useStore((s) => s.addToCart);
-  const setDesign = useStore((s) => s.setDesign);
+  const addDesign = useStore((s) => s.addDesign);
 
   const bags = useMemo(() => manifest?.bags ?? [], [manifest]);
   const accessories = useMemo(() => manifest?.accessories ?? [], [manifest]);
@@ -98,8 +149,6 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   const fabricInfo = FABRICS.find((f) => f.id === fabric);
   const surfaceLabel = fabricInfo?.label ?? YARN_TYPES.find((y) => y.id === activeYarn)?.label ?? activeYarn;
   // "Kot Mavi kot", "Şeffaf Şeffaf" gibi tekrar yazılmasın.
-  const bagsShown = fabric ? bags.filter((b) => b.fabrics?.includes(fabric)) : bags;
-  const fabrics = FABRICS.filter((f) => bags.some((b) => b.fabrics?.includes(f.id)));
   const selected = useMemo(
     () =>
       bag
@@ -128,12 +177,12 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
     return out;
   }, [selected, accColor]);
   /** Parça adı ve rengi; sepete ve mağazaya giden yazı Türkçe, ekrandaki sayfa dilinde. */
-  const nameOf = (a: AccessoryLayer, tr = n) => {
+  const nameOf = (a: AccessoryLayer, tr: (s: string) => string = n) => {
     const c = colorOf(a);
     return c ? `${tr(a.name)} (${tr(c.name)})` : tr(a.name);
   };
   const sceneKey = bag
-    ? `${bag.id}|${surface}|${selected.map((a) => `${a.id}:${accHex[a.id] ?? ""}`).join(",")}|${color.hex}`
+    ? `${bag.id}|${surface}|${selected.map((a) => `${a.id}:${accHex[a.id] ?? ""}:${mountOf(a, mounts)}`).join(",")}|${color.hex}`
     : "";
 
   useEffect(() => {
@@ -151,9 +200,9 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
         const kind = ACC_KINDS.find((k) => k.kind === ask.get("tur"))?.kind;
         const start = wanted ?? m.bags.find((b) => b.id === "tote") ?? m.bags[0];
         const has = (b: BagPhoto) => m.accessories.some((a) => a.kind === kind && fits(a, b, null));
-        if (kind) setTab(kind);
+        const opening = askedPicker() ?? (kind ? pickerOf(kind) : null);
         setBagId((!kind || has(start) ? start : (m.bags.find(has) ?? start)).id);
-        // Gönderilen tasarım linki (?canta=…&yuzey=…&renk=…&parca=id.renk,id): çanta aynen kurulur.
+        // Gönderilen tasarım linki (?canta=…&yuzey=…&renk=…&parca=id.renk.yer,id): çanta aynen kurulur.
         const surfaceAsk = ask.get("yuzey");
         if (wanted && surfaceAsk) {
           const f = FABRICS.find((x) => x.id === surfaceAsk && wanted.fabrics?.includes(x.id));
@@ -165,20 +214,22 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
           setColor(list.find((c) => c.hex === hex) ?? (hex ? { name: hex, hex } : list[0]));
           const worn: Partial<Record<AccKind, string>> = {};
           const tones: Record<string, string> = {};
+          const places: Record<string, Mount> = {};
           for (const piece of (ask.get("parca") ?? "").split(",")) {
-            const [id, tone] = piece.split(".");
+            const [id, tone, place] = piece.split(".");
             const a = m.accessories.find((x) => x.id === id);
             if (!a) continue;
             worn[a.kind] = id;
             const c = a.colors?.find((x) => x.hex.slice(1).toLowerCase() === tone);
             if (c) tones[id] = c.name;
+            const at = a.mounts?.find((m) => m === place);
+            if (at) places[id] = at;
           }
           setChosen(worn);
           setAccColor(tones);
+          setMounts(places);
         }
-        // Seçimler beklemesin: gövdeler ve katmanlar arka planda insin.
-        for (const b of m.bags) preload([bagThumb(b), ...sceneAssets(b, "kagit_ip", [])]);
-        preload(m.accessories.map(accThumb));
+        setScreen(opening);
       })
       .catch((e: unknown) => !cancelled && setError(e instanceof Error ? e.message : "Atölye yüklenemedi."));
     fetch("/api/products?limit=1000", { cache: "no-store" })
@@ -217,7 +268,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
     if (!bag) return;
     let cancelled = false;
     const cv = document.createElement("canvas");
-    renderScene(cv, { bag, yarn: surface, accessories: selected, hex: color.hex, accHex })
+    renderScene(cv, { bag, yarn: surface, accessories: selected, hex: color.hex, accHex, mounts })
       .then(() => {
         const out = canvasRef.current;
         if (cancelled || !out) return;
@@ -233,7 +284,23 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
     return () => {
       cancelled = true;
     };
-  }, [bag, surface, selected, color, accHex, sceneKey]);
+  }, [bag, surface, selected, color, accHex, mounts, sceneKey]);
+
+  // Önce ekrandaki çanta iner; seçimler beklemesin diye öbür çantalar ve listelerin ilk resimleri ondan sonra.
+  const ready = painted !== "";
+  useEffect(() => {
+    if (!manifest || !ready) return;
+    preload(manifest.bags.map((b) => bagThumb(b)));
+    for (const k of KINDS) preload(manifest.accessories.filter((a) => a.kind === k).slice(0, PAGE).map(accThumb));
+    for (const b of manifest.bags) preload(sceneAssets(b, "kagit_ip", []));
+  }, [manifest, ready]);
+
+  // İlk girene tanıtım bir kez, çanta ekrana gelince; bir liste açıksa ana ekrana dönülünce çıkar.
+  useEffect(() => {
+    if (!ready || screen !== null) return;
+    const timer = setTimeout(() => firstVisit() && setTouring(true), 500);
+    return () => clearTimeout(timer);
+  }, [ready, screen]);
 
   const busy = !error && painted !== sceneKey;
   const product = (id?: string) => (id ? products.get(id) : undefined);
@@ -248,17 +315,100 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
   const unpriced = selected.filter((a) => priceOf(a) == null);
   const storeOnly = selected.filter((a) => !ours(a) && a.storeUrl);
 
-  const kinds = ACC_KINDS.filter(({ kind }) => bag && accessories.some((a) => a.kind === kind && fits(a, bag, fabric)));
-  const activeTab = kinds.some((k) => k.kind === tab) ? tab : (kinds[0]?.kind ?? "HANDLE");
-  const inTab = bag ? accessories.filter((a) => a.kind === activeTab && fits(a, bag, fabric)) : [];
-  const materials = [ALL, ...new Set(inTab.map((a) => a.material))];
+  /** Açık listenin parça türü; çanta, malzeme, renk listelerinde yoktur. */
+  const kindOf = (p: Picker | null) => KINDS.find((k) => pickerOf(k) === p);
+  const listKind = kindOf(screen);
+  const inTab = bag ? accessories.filter((a) => a.kind === listKind && fits(a, bag, fabric)) : [];
+  const has = (kind: AccKind) => !!bag && accessories.some((a) => a.kind === kind && fits(a, bag, fabric));
+  const materials = [...new Set(inTab.map((a) => a.material))];
   const q = norm(query.trim());
-  const shown = inTab.filter((a) => (material === ALL || a.material === material) && (!q || norm(a.name).includes(q) || n(a.name).toLowerCase().includes(query.trim().toLowerCase())));
+  const found = inTab.filter((a) => (material === ALL || a.material === material) && (!q || norm(a.name).includes(q) || n(a.name).toLowerCase().includes(query.trim().toLowerCase())));
+  const shown = [...found.filter((a) => a.id === pinned), ...found.filter((a) => a.id !== pinned)];
+  const picked = (kind: AccKind) => selected.find((a) => a.kind === kind);
+  const carry = selected.find((a) => CARRY.includes(a.kind));
+  // Resmin altındaki tek takılış satırı: listedeyken o parçanın, ana ekranda sırası gelenin. Oku öbür parçaya geçirir.
+  const placed = [carry, picked("CHARM")].filter((a): a is AccessoryLayer => (a?.mounts?.length ?? 0) > 1 && (!screen || a?.kind === listKind));
+  const placingAt = Math.max(0, placed.findIndex((a) => a.kind === placingKind));
+  const placing = placed.at(placingAt);
+  const nextPlacing = placed.length > 1 ? placed[(placingAt + 1) % placed.length] : undefined;
 
-  function toggle(a: AccessoryLayer) {
+  /** Mağaza bu sorguyla atölyeyi açınca aynı çantayı görür (WhatsApp mesajı, sipariş kaydı, sayfa yenileme). */
+  const designQuery = bag
+    ? [
+        `canta=${bag.id}`,
+        `yuzey=${surface}`,
+        ...(color.hex ? [`renk=${color.hex.slice(1).toLowerCase()}`] : []),
+        `parca=${selected
+          .map((a) => {
+            const tone = accHex[a.id]?.slice(1).toLowerCase() ?? "";
+            const place = a.mounts && mountOf(a, mounts) !== a.mounts[0] ? mountOf(a, mounts) : "";
+            return place ? `${a.id}.${tone}.${place}` : tone ? `${a.id}.${tone}` : a.id;
+          })
+          .join(",")}`,
+      ].join("&")
+    : "";
+
+  /** Listeyi açar ya da ana ekrana döner; çanta görünecek şekilde başa gider. */
+  const arrive = useCallback((s: Picker | null) => {
+    setScreen(s);
+    setMaterial(ALL);
+    setQuery("");
+    setLimit(PAGE);
+    requestAnimationFrame(() => {
+      const el = root.current;
+      if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - (document.querySelector("header")?.offsetHeight ?? 0) - 8) });
+      (s ? heading.current : document.getElementById(`ac-${opener.current}`))?.focus({ preventScroll: true });
+    });
+  }, []);
+  function open(s: Picker) {
+    const kind = kindOf(s);
+    setPinned(kind && chosen[kind]);
+    opener.current = s;
+    // Bir liste açıkken yandaki düğmeye basılırsa yer değiştirirler; "Tamam" yine ana ekrana döner.
+    if (screen) window.history.replaceState({ adim: depth.current }, "", `?${designQuery}#${s}`);
+    else window.history.pushState({ adim: ++depth.current }, "", `?${designQuery}#${s}`);
+    arrive(s);
+  }
+  const close = useCallback(() => {
+    if (depth.current > 0) return window.history.back();
+    window.history.replaceState({ adim: 0 }, "", window.location.pathname + window.location.search);
+    arrive(null);
+  }, [arrive]);
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      depth.current = (e.state as { adim?: number } | null)?.adim ?? 0;
+      arrive(askedPicker());
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [arrive]);
+  // Liste telefonda bütün ekranı kaplar: arkada kalan menü ve alt bilgi odak almaz. Esc kapatır.
+  useEffect(() => {
+    if (!screen) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", esc);
+    const behind = window.matchMedia("(max-width: 1023px)").matches
+      ? [...document.querySelectorAll<HTMLElement>("header, footer")].filter((el) => !root.current?.contains(el))
+      : [];
+    for (const el of behind) el.inert = true;
+    return () => {
+      window.removeEventListener("keydown", esc);
+      for (const el of behind) el.inert = false;
+    };
+  }, [screen, close]);
+  // Sayfa yenilenirse tasarım kaybolmasın: adres hep son hâli taşır.
+  useEffect(() => {
+    if (!designQuery) return;
+    if (firstQuery.current === "") firstQuery.current = designQuery;
+    if (firstQuery.current === designQuery) return;
+    firstQuery.current = null;
+    if (window.location.search !== `?${designQuery}`) window.history.replaceState({ adim: depth.current }, "", `?${designQuery}${screen ? `#${screen}` : ""}`);
+  }, [designQuery, screen]);
+
+  function pick(a: AccessoryLayer) {
     setAdded(false);
+    setPlacingKind(a.kind);
     setChosen((c) => {
-      if (c[a.kind] === a.id) return { ...c, [a.kind]: undefined };
       const next = { ...c, [a.kind]: a.id };
       // Kulp ile askı, kulp ile burs, kapak ile kilit aynı anda takılmaz: birini seçince öbürü çıkar.
       for (const rival of [...(EXCLUSIVE[a.kind] ?? []), ...(a.covers ?? [])]) next[rival] = undefined;
@@ -271,12 +421,24 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
     });
   }
 
-  function chooseFabric(f: FabricType | null) {
-    if (f === fabric) return;
+  function drop(kind: AccKind) {
+    setChosen((c) => ({ ...c, [kind]: undefined }));
+    setAdded(false);
+  }
+
+  function chooseBag(b: BagPhoto) {
+    setBagId(b.id);
+    // Yeni çanta seçili malzemede yoksa örgüye dönülür.
+    if (fabric && !b.fabrics?.includes(fabric)) chooseSurface(b.yarns[0], null);
+    setAdded(false);
+  }
+
+  /** Malzeme değişince renk, yeni malzemede de varsa aynı kalır. */
+  function chooseSurface(y: YarnType | null, f: FabricType | null) {
     setFabric(f);
-    // Çanta bu malzemede yoksa malzemenin ilk çantasına geçilir.
-    if (f && !bag?.fabrics?.includes(f)) setBagId(bags.find((b) => b.fabrics?.includes(f))?.id ?? bagId);
-    setColor(FABRICS.find((x) => x.id === f)?.colors[0] ?? DEFAULT_COLORS[0]);
+    if (y) setYarn(y);
+    const list = f ? (FABRICS.find((x) => x.id === f)?.colors ?? DEFAULT_COLORS) : ((y && palette[y]) ?? DEFAULT_COLORS);
+    if (!list.some((c) => c.hex === color.hex && (c.hex !== null || c.name === color.name))) setColor(f ? list[0] : (list.find((c) => c.hex === START_COLOR.hex) ?? list[0]));
     setAdded(false);
   }
 
@@ -292,17 +454,11 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
       thumb = s.toDataURL("image/jpeg", 0.8);
     }
     const label = [bagName(bag, fabric), ...selected.map((a) => nameOf(a, same)), surfaceTone].join(" · ");
-    // Mağaza bu sorguyla atölyeyi açınca aynı çantayı görür (WhatsApp mesajı ve sipariş kaydı).
-    const query = [
-      `canta=${bag.id}`,
-      `yuzey=${surface}`,
-      ...(color.hex ? [`renk=${color.hex.slice(1).toLowerCase()}`] : []),
-      `parca=${selected.map((a) => (accHex[a.id] ? `${a.id}.${accHex[a.id].slice(1).toLowerCase()}` : a.id)).join(",")}`,
-    ].join("&");
     const labelEn = lang === "en" ? [n(bagName(bag, fabric)), ...selected.map((a) => nameOf(a)), surfaceToneHere].join(" · ") : undefined;
-    setDesign({ baseBag: { productId: query, name: label, nameEn: labelEn, imageUrl: thumb }, accessories: [], query });
-    for (const p of cartItems)
-      addToCart({ id: p.id, name: p.name, price: p.price, quantity: 1, imageUrl: p.imageUrl ?? undefined });
+    addDesign(
+      { baseBag: { productId: designQuery, name: label, nameEn: labelEn, imageUrl: thumb }, accessories: [], query: designQuery },
+      cartItems.map((p) => ({ id: p.id, name: p.name, price: p.price, quantity: 1, imageUrl: p.imageUrl ?? undefined })),
+    );
     setAdded(true);
   }
 
@@ -315,313 +471,393 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
     );
   }
 
-  return (
-    <div className="atolye">
-      {/* Önizleme */}
-      <section aria-label={t("Tasarım önizlemesi", "Design preview")} className="atolye-sahne">
-        <div className="atolye-tuval">
-          <canvas
-            ref={canvasRef}
-            role="img"
-            aria-label={[n(bagName(bag, fabric)), ...selected.map((a) => nameOf(a)), n(color.name)].join(", ")}
-            className={`w-full h-full transition-opacity duration-200 ${busy ? "opacity-60" : "opacity-100"}`}
-          />
-          {busy && <span className="absolute inset-x-0 bottom-3 text-center text-sm text-soluk">{t("Hazırlanıyor…", "Preparing…")}</span>}
-          {!error && <Loupe source={canvasRef} lang={lang} />}
-          {error && (
-            <p role="alert" className="absolute inset-x-4 top-1/2 uyari text-center">
-              {problem}
-            </p>
-          )}
-        </div>
-        <p className="atolye-ozet">
-          <span className="font-semibold">{n(bagName(bag, fabric))}</span>
-          {selected.map((a) => (
-            <span key={a.id}>, {nameOf(a)}</span>
-          ))}
-          ,{" "}
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden
-              className="inline-block w-3 h-3 rounded-full border border-black/15 align-middle"
-              style={{ backgroundColor: color.hex ?? NATURAL[surface] ?? "#c9c9c7" }}
-            />
-            {surfaceToneHere}
-          </span>
-        </p>
-        {selected.some((a) => a.note) && (
-          <p className="atolye-ozet text-soluk max-lg:!hidden">{selected.map((a) => a.note && n(a.note)).filter(Boolean).join(" ")}</p>
-        )}
-      </section>
+  const tone = color.hex ?? NATURAL[surface] ?? "#c9c9c7";
+  const doku = (id: string, hex = tone): ReactNode => (
+    <span className="doku" style={{ backgroundImage: `url("/home/doku/${id}.webp")`, backgroundColor: id in NATURAL ? undefined : hex }} />
+  );
+  // Koyu renkte örgüler birbirine benzer; listede açılış rengiyle gösterilir ki dokusu seçilsin.
+  const [red, green, blue] = [1, 3, 5].map((i) => parseInt(tone.slice(i, i + 2), 16));
+  const sampleTone = red * 0.3 + green * 0.59 + blue * 0.11 < 100 ? START_COLOR.hex! : tone;
+  const thumb = (src: string): ReactNode => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} onError={toBackup} alt="" />
+  );
+  const title: string =
+    screen === null ? t("Neyi değiştirelim?", "What shall we change?")
+    : screen === "canta" ? t("Çantanı seç", "Pick your bag")
+    : screen === "malzeme" ? t("Neyden yapılsın?", "What should it be made of?")
+    : screen === "renk" ? t("Ne renk olsun?", "Which colour?")
+    : t(...KIND_TEXT[listKind!].ask);
+  /** Listede seçili olan parçanın renkleri, "Tamam" düğmesinin üstünde durur. */
+  const toned = listKind && picked(listKind);
+  const tones = (toned?.colors?.length ?? 0) > 1 ? toned!.colors! : [];
 
-      {/* Seçenekler */}
-      <aside aria-label={t("Tasarım seçenekleri", "Design options")} className="space-y-10">
-        <div>
-          <h2 className="ara-baslik mb-4 text-nar">{t("Çanta", "Bag")}</h2>
-          {fabrics.length > 0 && (
-            <div className="etiketler mb-4" role="group" aria-label={t("Çanta malzemesi", "Bag material")}>
-              {[{ id: null, label: "Örgü" }, ...fabrics].map((f) => {
-                const on = f.id === fabric;
-                return (
-                  <button
-                    key={f.id ?? "orgu"}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => chooseFabric(f.id)}
-                    className="secenek"
-                  >
-                    {n(f.label)}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <div className="grid grid-cols-3 gap-2.5">
-            {bagsShown.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => {
-                  setBagId(b.id);
-                  setAdded(false);
+  /** Seçim düğmeleri (telefonda altta sabit çubuk, bilgisayarda sağda kutular): parça seçiliyse kendi resmi, değilse türün resmi ve artı işareti. */
+  const tiles: { to: Picker; label: string; short: string; image: string; empty: boolean }[] = [
+    { to: "canta", label: t("Çanta seç", "Pick a bag"), short: t("Çanta", "Bag"), image: bagThumb(bag, fabric), empty: false },
+    ...KINDS.filter(has).map((k) => {
+      const a = picked(k);
+      return { to: pickerOf(k), label: t(...KIND_TEXT[k].ask), short: t(...KIND_TEXT[k].short), image: a ? accThumb(a) : KIND_TEXT[k].image, empty: !a };
+    }),
+  ];
+
+  /** Ürün listesi: "istemiyorum" kutusu, ürünler, daha fazla düğmesi. */
+  const productList = (listKind: AccKind) => {
+    const rival = selected.find((a) => (EXCLUSIVE[listKind] ?? []).includes(a.kind));
+    return (
+      <>
+        {inTab.length > PAGE && (
+          <div className="suz">
+            {materials.length > 1 && (
+              <select
+                value={material}
+                onChange={(e) => {
+                  setMaterial(e.target.value);
+                  setLimit(PAGE);
                 }}
-                aria-pressed={b.id === bag.id}
-                className="kart"
+                aria-label={t("Malzemeye göre göster", "Show by material")}
+                className="girdi"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={bagThumb(b, fabric)} onError={toBackup} alt="" className="w-full aspect-square object-contain rounded-md" />
-                <span className="kart-ad">{n(bagName(b, fabric))}</span>
-                <span className="block text-[0.8rem] leading-tight text-soluk">{n(b.hint)}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h2 className="ara-baslik mb-4 text-nar">{t("Aksesuar", "Accessories")}</h2>
-          <div role="tablist" aria-label={t("Aksesuar kategorisi", "Accessory category")} className="etiketler mb-4">
-            {kinds.map(({ kind, label }) => {
-              const on = kind === activeTab;
-              const count = accessories.filter((a) => a.kind === kind && fits(a, bag, fabric)).length;
-              return (
-                <button
-                  key={kind}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => {
-                    setTab(kind);
-                    setMaterial(ALL);
-                    setQuery("");
-                  }}
-                  className="secenek"
-                >
-                  {n(label)}
-                  {chosen[kind] && selected.some((a) => a.kind === kind) && (
-                    <>
-                      <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                      <span className="sr-only">{t("seçili", "selected")}</span>
-                    </>
-                  )}
-                  <span className="font-normal opacity-75 tabular-nums">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-          {(materials.length > 2 || inTab.length > 12) && (
-            <div className="etiketler items-center mb-4">
-              {materials.length > 2 &&
-                materials.map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    aria-pressed={m === material}
-                    onClick={() => setMaterial(m)}
-                    className="secenek secenek-ince"
-                  >
-                    {m === ALL ? t(ALL, "All") : n(m)}
-                  </button>
+                <option value={ALL}>{t("Hepsi", "All")}</option>
+                {materials.map((m) => (
+                  <option key={m} value={m}>
+                    {n(m)}
+                  </option>
                 ))}
-              {inTab.length > 12 && (
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t("Ara…", "Search…")}
-                  aria-label={t("Aksesuar ara", "Search accessories")}
-                  className="girdi order-first !w-44 shrink-0 !py-1.5"
-                />
-              )}
-            </div>
-          )}
-          {(() => {
-            const other = selected.find((a) => (EXCLUSIVE[activeTab] ?? []).includes(a.kind));
-            const label = ACC_KINDS.find((k) => k.kind === activeTab)?.label ?? "";
-            return other ? (
-              <p className="mb-3 text-sm text-soluk">
-                {t(
-                  `Bir ${label.toLocaleLowerCase("tr")} seçersen ${other.name} çıkarılır.`,
-                  `If you pick a ${n(label).toLowerCase()}, this comes off: ${n(other.name)}.`,
-                )}
-              </p>
-            ) : null;
-          })()}
-          <div className="grid grid-cols-3 gap-2.5 max-h-[460px] overflow-y-auto overscroll-contain p-0.5 pr-2" role="tabpanel">
-            {shown.map((a) => {
-              const price = priceOf(a);
-              const on = chosen[a.kind] === a.id;
-              return (
-                <button key={a.id} type="button" onClick={() => toggle(a)} aria-pressed={on} className="kart">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={accThumb(a)} onError={toBackup} alt="" loading="lazy" className="w-full aspect-square object-contain rounded-md" />
-                  <span className="kart-ad">{n(a.name)}</span>
-                  {price != null && <span className="mt-0.5 block text-[0.85rem] font-semibold text-nar tabular-nums">{formatPrice(price)}</span>}
-                </button>
-              );
-            })}
-            {shown.length === 0 && <p className="col-span-3 py-6 text-soluk">{t("Sonuç yok.", "No results.")}</p>}
-          </div>
-          {(() => {
-            const a = selected.find((x) => x.kind === activeTab && x.colors?.length);
-            if (!a) return null;
-            const cur = colorOf(a);
-            return (
-              <div className="mt-3">
-                <p className="mb-2">
-                  {t(`${a.name} rengi`, `${n(a.name)} colour`)}: <span className="font-semibold">{cur && n(cur.name)}</span>
-                  {cur?.stok === false && <span className="text-soluk"> {t("(şu an stokta yok)", "(currently out of stock)")}</span>}
-                </p>
-                <div className="flex flex-wrap gap-2.5" aria-label={t(`${a.name} rengi`, `${n(a.name)} colour`)}>
-                  {a.colors!.map((c) => {
-                    const on = c.name === cur?.name;
-                    return (
-                      <button
-                        key={c.name}
-                        type="button"
-                        title={c.stok === false ? `${n(c.name)} ${t("(stokta yok)", "(out of stock)")}` : n(c.name)}
-                        aria-label={`${t(`${a.name} rengi`, `${n(a.name)} colour`)}: ${n(c.name)}`}
-                        aria-pressed={on}
-                        onClick={() => {
-                          setAccColor((s) => ({ ...s, [a.id]: c.name }));
-                          setAdded(false);
-                        }}
-                        className={`renk ${c.stok === false ? "opacity-40" : ""}`}
-                        style={{ backgroundColor: c.hex }}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
-          {chosen[activeTab] && (
-            <button
-              type="button"
-              onClick={() => {
-                setChosen((c) => ({ ...c, [activeTab]: undefined }));
-                setAdded(false);
+              </select>
+            )}
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(PAGE);
               }}
-              className="alt-cizgi mt-3 py-1 text-nar"
-            >
-              {(() => {
-                const label = ACC_KINDS.find((k) => k.kind === activeTab)?.label ?? "";
-                return t(`${label} istemiyorum`, `No ${n(label).toLowerCase()}`);
-              })()}
-            </button>
-          )}
-        </div>
-
-        <div>
-          <h2 className="ara-baslik mb-4 text-nar">{fabricInfo ? t("Renk", "Colour") : t("İp ve renk", "Yarn and colour")}</h2>
-          <div hidden={!!fabric} className="etiketler mb-4 [&[hidden]]:hidden" aria-label={t("İp çeşidi", "Yarn type")}>
-            {YARN_TYPES.filter((y) => bag.yarns.includes(y.id)).map((y) => {
-              const on = y.id === activeYarn;
-              return (
-                <button
-                  key={y.id}
-                  type="button"
-                  aria-pressed={on}
-                  title={n(y.label)}
-                  onClick={() => {
-                    setYarn(y.id);
-                    setColor(DEFAULT_COLORS[0]);
-                    setAdded(false);
-                  }}
-                  className="secenek"
-                >
-                  {n(y.label)}
-                </button>
-              );
-            })}
+              placeholder={t("Adıyla ara", "Search by name")}
+              aria-label={t("Adıyla ara", "Search by name")}
+              className="girdi"
+            />
           </div>
-          <div className="flex flex-wrap gap-2.5" aria-label={fabricInfo ? t("Malzeme rengi", "Material colour") : t("İp rengi", "Yarn colour")}>
-            {colors.map((c) => {
-              const on = c.hex === color.hex;
-              return (
-                <button
-                  key={c.hex ?? "asil"}
-                  type="button"
-                  title={n(c.name)}
-                  aria-label={`${t(`${surfaceLabel} rengi`, `${n(surfaceLabel)} colour`)}: ${n(c.name)}`}
-                  aria-pressed={on}
-                  onClick={() => {
-                    setColor(c);
-                    setAdded(false);
-                  }}
-                  className="renk"
-                  style={{ backgroundColor: c.hex ?? NATURAL[surface] ?? "#c9c9c7" }}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="yuzey space-y-2 p-5">
-          {selected.map((a) => {
+        )}
+        {rival && (
+          <p className="mb-4">
+            {t(
+              `Çantanda ${rival.name} var. Buradan bir şey seçersen o çıkar.`,
+              `Your bag has: ${n(rival.name)}. Picking something here takes it off.`,
+            )}
+          </p>
+        )}
+        <div className="kartlar">
+          {!q && material === ALL && <PickCard on={!picked(listKind)} onPick={() => drop(listKind)} image={<NoneMark />} name={t(...KIND_TEXT[listKind].none)} />}
+          {shown.slice(0, limit).map((a) => {
             const price = priceOf(a);
             return (
-              <p key={a.id} className="flex justify-between gap-3">
-                <span>{nameOf(a)}</span>
-                <span className="whitespace-nowrap tabular-nums">{price != null ? formatPrice(price) : t("Sor", "Ask")}</span>
-              </p>
+              <PickCard
+                key={a.id}
+                on={chosen[a.kind] === a.id}
+                onPick={() => pick(a)}
+                image={accThumb(a)}
+                lazy
+                name={n(a.name)}
+                info={price != null ? <span className="font-semibold text-nar">{formatPrice(price)}</span> : undefined}
+              />
             );
           })}
-          {selected.length > 0 && total > 0 && (
-            <p className="flex justify-between border-t border-cizgi pt-3 text-xl font-semibold">
-              <span>{t("Toplam", "Total")}</span>
-              <span className="tabular-nums text-nar">{formatPrice(total)}</span>
-            </p>
-          )}
-          {unpriced.length > 0 && (
-            <p className="text-[0.92rem] text-soluk">
-              {unpriced.map((a) => n(a.name)).join(", ")}:{" "}
-              {t("fiyatı için bize yaz; tasarımın siparişinle birlikte iletilir.", "message us for the price; your design is sent along with your order.")}
-            </p>
-          )}
-          {storeOnly.length > 0 && (
-            <p className="text-[0.92rem] text-soluk">
-              {t("Mağazamızda:", "In our store:")}{" "}
-              {storeOnly.map((a, i) => (
-                <span key={a.id}>
-                  {i > 0 && ", "}
-                  <a href={a.storeUrl} target="_blank" rel="noopener" className="alt-cizgi text-nar">
-                    {n(a.name)}
-                  </a>
-                </span>
-              ))}
-            </p>
-          )}
-          <button type="button" onClick={addDesignToCart} disabled={busy} className="btn-primary mt-3 w-full">
-            {busy ? t("Hazırlanıyor…", "Preparing…") : t("Sepete ekle", "Add to cart")}
-          </button>
-          {added && (
-            <p role="status" className="text-center font-medium text-nar">
-              {t("Tasarım sepete eklendi.", "Your design is in the cart.")}
-            </p>
-          )}
-          <p className="pt-1 text-sm text-soluk">{t("Görseller temsilidir; renk tonu ekrana göre biraz değişebilir.", "Images are illustrative; colours may look slightly different on your screen.")}</p>
         </div>
-      </aside>
+        {shown.length === 0 && <p className="py-6">{t("Bu adla bir şey bulamadık. Başka bir kelime dene.", "Nothing by that name. Try another word.")}</p>}
+        {shown.length > limit && (
+          <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="btn-secondary mt-5 w-full text-nar">
+            {t("Daha fazla göster", "Show more")}
+          </button>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <div className="atolye" ref={root} data-liste={screen ? "acik" : undefined}>
+      <Stage
+        source={canvasRef}
+        lang={lang}
+        label={t("Tasarım önizlemesi", "Design preview")}
+        busy={screen !== null}
+        picture={
+          <>
+            <canvas
+              ref={canvasRef}
+              role="img"
+              aria-label={[n(bagName(bag, fabric)), ...selected.map((a) => nameOf(a)), n(color.name)].join(", ")}
+              className={`transition-opacity duration-200 ${busy ? "opacity-60" : "opacity-100"}`}
+            />
+            {error && (
+              <p role="alert" className="absolute inset-x-4 top-1/2 uyari text-center">
+                {problem}
+              </p>
+            )}
+          </>
+        }
+        side={
+          <>
+            <button type="button" id="ac-renk" onClick={() => open("renk")} className="yan-dugme">
+              <span className="yan-resim" style={{ backgroundColor: tone }} />
+              <span>
+                {t("Renk", "Colour")}
+                <span className="yan-secili">{n(colorName)}</span>
+              </span>
+              <Arrow to="asagi" />
+            </button>
+            <button type="button" id="ac-malzeme" onClick={() => open("malzeme")} className="yan-dugme">
+              <span className="yan-resim">{doku(surface)}</span>
+              <span>
+                {bag.fabrics?.length ? t("İp, deri", "Material") : t("İp türü", "Yarn")}
+                <span className="yan-secili">{n(surfaceLabel)}</span>
+              </span>
+              <Arrow to="asagi" />
+            </button>
+          </>
+        }
+        below={
+          placing && (
+            <div role="group" aria-label={t(...KIND_TEXT[placing.kind].name)} className="yerler">
+              {nextPlacing ? (
+                <button
+                  type="button"
+                  className="yer-gec"
+                  aria-label={`${t(...KIND_TEXT[placing.kind].name)}. ${t("Sıradaki", "Next")}: ${t(...KIND_TEXT[nextPlacing.kind].name)}`}
+                  onClick={() => setPlacingKind(nextPlacing.kind)}
+                >
+                  {t(...KIND_TEXT[placing.kind].name)}
+                  <Arrow to="yana" />
+                </button>
+              ) : (
+                <span>{t(...KIND_TEXT[placing.kind].name)}</span>
+              )}
+              {PLACES.filter((p) => placing.mounts!.includes(p.mount)).map((p) => (
+                <button
+                  key={p.mount}
+                  type="button"
+                  aria-pressed={mountOf(placing, mounts) === p.mount}
+                  onClick={() => {
+                    setMounts((s) => ({ ...s, [placing.id]: p.mount }));
+                    setAdded(false);
+                  }}
+                >
+                  {t(...p.label)}
+                </button>
+              ))}
+            </div>
+          )
+        }
+      />
+
+      {screen === null ? (
+        <section className="atolye-panel" aria-labelledby="atolye-soru">
+          <div className="takim">
+            <div className="cubuk">
+              <h2 id="atolye-soru" className="soru">
+                {title}
+              </h2>
+              <div className="tuslar">
+                {tiles.map((x) => (
+                  <button key={x.to} type="button" id={`ac-${x.to}`} onClick={() => open(x.to)} className="tus">
+                    <span className="tus-resim">
+                      {thumb(x.image)}
+                      {x.empty && <Plus />}
+                    </span>
+                    <span className="max-lg:hidden">{x.label}</span>
+                    <span className="lg:hidden">{x.short}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="atolye-alt">
+              <div role="status" className={added ? "w-full max-lg:w-auto max-lg:flex-1" : "sr-only"}>
+                {added && <p className="oldu">{t("Çantan sepete eklendi.", "Your bag is in the cart.")}</p>}
+              </div>
+              {total > 0 && (
+                <span className="atolye-tutar">
+                  <span className="block text-[0.95rem] font-normal">{t("Toplam", "Total")}</span>
+                  {formatPrice(total)}
+                </span>
+              )}
+              {added ? (
+                <Link href={`/${lang}/cart`} className="btn-primary flex-1">
+                  {t("Sepete git", "Go to cart")}
+                </Link>
+              ) : (
+                <button type="button" id="ac-sepet" onClick={addDesignToCart} disabled={busy} className="btn-primary flex-1">
+                  {busy ? t("Hazırlanıyor…", "Preparing…") : t("Sepete ekle", "Add to cart")}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="cantanda">
+            <h3 className="alt-soru">{t("Çantanda neler var?", "What is on your bag?")}</h3>
+            <ul className="ozet">
+              <li>
+                <span className="ozet-resim">{thumb(bagThumb(bag, fabric))}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold leading-snug">{n(bagName(bag, fabric))}</span>
+                  <span className="block text-soluk">{surfaceToneHere}</span>
+                </span>
+              </li>
+              {selected.map((a) => {
+                const price = priceOf(a);
+                const c = colorOf(a);
+                return (
+                  <li key={a.id}>
+                    <span className="ozet-resim">{thumb(accThumb(a))}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-snug">{n(a.name)}</span>
+                      {c && <span className="block text-soluk">{n(c.name)}</span>}
+                      <span className="block font-semibold text-nar tabular-nums">{price != null ? formatPrice(price) : t("Fiyatını sor", "Ask for the price")}</span>
+                    </span>
+                    <button type="button" onClick={() => drop(a.kind)} aria-label={t(`${a.name}: çıkar`, `Remove ${n(a.name)}`)} className="degistir">
+                      {t("Çıkar", "Remove")}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-4 space-y-2 text-soluk">
+              {unpriced.length > 0 && (
+                <p>
+                  {unpriced.map((a) => n(a.name)).join(", ")}: {t("fiyatı için bize yaz; tasarımın siparişinle birlikte iletilir.", "message us for the price; your design is sent along with your order.")}
+                </p>
+              )}
+              {storeOnly.length > 0 && (
+                <p>
+                  {t("Mağazamızda:", "In our store:")}{" "}
+                  {storeOnly.map((a, i) => (
+                    <span key={a.id}>
+                      {i > 0 && ", "}
+                      <a href={a.storeUrl} target="_blank" rel="noopener" className="alt-cizgi text-nar">
+                        {n(a.name)}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              )}
+              <p>{t("Görseller temsilidir; renk tonu ekrana göre biraz değişebilir.", "Images are illustrative; colours may look slightly different on your screen.")}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  window.scrollTo({ top: 0, behavior: "instant" });
+                  setTouring(true);
+                }}
+                className="nasil"
+              >
+                {t("Nasıl yapılır? Baştan göster", "How does it work? Show me again")}
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="atolye-panel liste" aria-labelledby="atolye-soru">
+          <div className="liste-ic" key={screen}>
+            <h2 id="atolye-soru" ref={heading} tabIndex={-1} className="soru">
+              {title}
+            </h2>
+            {listKind && <p className="liste-bilgi">{t(...KIND_TEXT[listKind].info)}</p>}
+            {screen === "canta" && (
+              <div className="kartlar">
+                {bags.map((b) => (
+                  <PickCard key={b.id} on={b.id === bag.id} onPick={() => chooseBag(b)} image={bagThumb(b, fabric && b.fabrics?.includes(fabric) ? fabric : null)} name={n(bagName(b, "deri"))} info={n(b.hint)} />
+                ))}
+              </div>
+            )}
+
+            {screen === "malzeme" && (
+              <>
+                <h3 className="alt-soru">{t("Örgü ipler", "Yarns")}</h3>
+                <div className="kartlar kartlar-3">
+                  {YARN_TYPES.filter((y) => bag.yarns.includes(y.id)).map((y) => (
+                    <PickCard key={y.id} on={!fabric && y.id === activeYarn} onPick={() => chooseSurface(y.id, null)} image={doku(y.id, sampleTone)} name={n(y.label)} />
+                  ))}
+                </div>
+                {!!bag.fabrics?.length && (
+                  <>
+                    <h3 className="alt-soru mt-7">{t("Deri ve kumaşlar", "Leather and fabrics")}</h3>
+                    <div className="kartlar kartlar-3">
+                      {FABRICS.filter((f) => bag.fabrics!.includes(f.id)).map((f) => (
+                        <PickCard key={f.id} on={f.id === fabric} onPick={() => chooseSurface(null, f.id)} image={doku(f.id, sampleTone)} name={n(f.label)} />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+
+            {screen === "renk" && (
+              <div className="renkler" role="group" aria-label={title}>
+                {colors.map((c) => (
+                  <button
+                    key={c.name + c.hex}
+                    type="button"
+                    aria-pressed={c.hex === color.hex}
+                    onClick={() => {
+                      setColor(c);
+                      setAdded(false);
+                    }}
+                    className="renk-dugme"
+                  >
+                    <span aria-hidden className="renk" style={{ backgroundColor: c.hex ?? NATURAL[surface] ?? "#c9c9c7" }} />
+                    <span>{n(c.name)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {listKind && productList(listKind)}
+          </div>
+
+          <div className="liste-alt">
+            {tones.length > 0 && (
+              <div className="serit" role="group" aria-labelledby="parca-renk">
+                <span id="parca-renk">{t("Rengi", "Colour")}</span>
+                <div>
+                  {tones.map((c) => (
+                    <button
+                      key={c.name}
+                      type="button"
+                      title={n(c.name)}
+                      aria-label={c.stok === false ? `${n(c.name)}, ${t("stokta yok", "out of stock")}` : n(c.name)}
+                      aria-pressed={c.name === colorOf(toned!)?.name}
+                      onClick={() => {
+                        setAccColor((s) => ({ ...s, [toned!.id]: c.name }));
+                        setAdded(false);
+                      }}
+                      className="serit-renk"
+                    >
+                      <span className={`renk ${c.stok === false ? "opacity-40" : ""}`} style={{ backgroundColor: c.hex }} />
+                    </button>
+                  ))}
+                </div>
+                <span aria-hidden className="serit-ad">{n(colorOf(toned!)?.name ?? "")}</span>
+              </div>
+            )}
+            <div className="flex gap-3">
+              <button type="button" onClick={close} className="btn-secondary text-nar">
+                {t("Geri", "Back")}
+              </button>
+              <button type="button" onClick={close} className="btn-primary flex-1">
+                {t("Tamam", "Done")}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+      {touring && screen === null && <Tour t={t} onEnd={() => setTouring(false)} />}
     </div>
+  );
+}
+
+function Plus() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
   );
 }

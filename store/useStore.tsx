@@ -25,6 +25,8 @@ interface AppState {
   cart: CartItem[];
   // Atölyede yapılan ve siparişle birlikte gönderilecek tasarım.
   design: SavedDesign | null;
+  /** Tasarımla birlikte sepete giren ürünler; tasarım yenilenince önce bunlar çıkar. */
+  designParts: string[];
   setUser: (User: User) => void;
   // Oturum sunucuda düştüğünde kullanıcıyı temizler, sepeti korur.
   clearUser: () => void;
@@ -34,6 +36,8 @@ interface AppState {
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
   setDesign: (design: SavedDesign | null) => void;
+  /** Tasarımı parçalarıyla ekler; sepetteki önceki tasarımın yerine geçer. */
+  addDesign: (design: SavedDesign, parts: CartItem[]) => void;
 }
 
 export const useStore = create<AppState>()(
@@ -42,9 +46,10 @@ export const useStore = create<AppState>()(
       user: null,
       cart: [],
       design: null,
+      designParts: [],
       setUser: (user) => set({ user: user }),
       clearUser: () => set({ user: null }),
-      logout: () => set({ user: null, cart: [], design: null }),
+      logout: () => set({ user: null, cart: [], design: null, designParts: [] }),
       addToCart: (item) =>
         set((state) => {
           const exsistItem = state.cart.find((c) => c.id === item.id);
@@ -62,6 +67,7 @@ export const useStore = create<AppState>()(
       removeFromCart: (id) =>
         set((state) => ({
           cart: state.cart.filter((c) => c.id !== id),
+          designParts: state.designParts.filter((p) => p !== id),
         })),
       updateQuantity: (id, quantity) =>
         set((state) => ({
@@ -69,8 +75,18 @@ export const useStore = create<AppState>()(
             c.id === id ? { ...c, quantity: Math.max(1, quantity) } : c,
           ),
         })),
-      clearCart: () => set({ cart: [], design: null }),
-      setDesign: (design) => set({ design }),
+      clearCart: () => set({ cart: [], design: null, designParts: [] }),
+      setDesign: (design) => set({ design, designParts: [] }),
+      addDesign: (design, parts) =>
+        set((state) => {
+          const cart = state.cart.map((c) => ({ ...c, quantity: c.quantity - state.designParts.filter((p) => p === c.id).length }));
+          for (const p of parts) {
+            const same = cart.find((c) => c.id === p.id);
+            if (same) same.quantity += 1;
+            else cart.push({ ...p, quantity: 1 });
+          }
+          return { design, cart: cart.filter((c) => c.quantity > 0), designParts: parts.map((p) => p.id) };
+        }),
     }),
     { name: "pnr-storage" },
   ),

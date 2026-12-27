@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:engine": "node --test app/workshop/engine/engine.test.ts app/workshop/engine/material.test.ts app/workshop/vision/alpha.test.ts app/workshop/vision/background.test.ts app/workshop/vision/refine.test.ts app/workshop/vision/strap.test.ts app/workshop/vision/strand.test.ts app/workshop/vision/pieces.test.ts app/workshop/vision/segmentModel.test.ts",
+    "test:engine": "node --test app/workshop/edgeBend.test.ts app/workshop/sideView.test.ts app/workshop/engine/engine.test.ts app/workshop/engine/material.test.ts app/workshop/vision/alpha.test.ts app/workshop/vision/background.test.ts app/workshop/vision/refine.test.ts app/workshop/vision/strap.test.ts app/workshop/vision/strand.test.ts app/workshop/vision/pieces.test.ts app/workshop/vision/segmentModel.test.ts",
     "make:test-bodies": "node scripts/make-test-bodies.mjs"
   },
   "dependencies": {

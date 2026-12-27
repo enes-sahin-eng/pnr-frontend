@@ -29,11 +29,8 @@ export default async function CustomizerPage({ params }: PageProps) {
   const dict = await getDictionary(lang);
   const t = dict.customizer || {};
   return (
-    <main className="sayfa !pt-6 lg:!pt-10">
-      <header className="mb-6 lg:mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
-        <h1 className="sayfa-baslik">{t.page_title || "Tasarım Atölyesi"}</h1>
-        <p className="max-w-[40ch] text-soluk max-lg:hidden">{t.page_desc}</p>
-      </header>
+    <main className="sayfa max-lg:!pt-0 lg:!pt-6">
+      <h1 className="sayfa-baslik max-lg:sr-only lg:mb-5 lg:!text-[2.6rem]">{t.page_title || "Tasarım Atölyesi"}</h1>
       {/* Hazırlanmış ürün fotoğrafları tarayıcıda birleştirilir. */}
       <PhotoStudio lang={lang} />
     </main>

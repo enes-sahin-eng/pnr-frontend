@@ -16,6 +16,7 @@
  */
 
 import { YARN_INFO } from "./bagKinds";
+import { addTongue, hangCharm, lipAt, mountLayers, type Layers, type Mount, type Mounted } from "./mount";
 import type { YarnType } from "./engine/types";
 
 export type AccKind = "STRAP" | "HANDLE" | "FRAME" | "BASE" | "FLAP" | "LOCK" | "CHARM";
@@ -68,6 +69,10 @@ export interface BagPhoto {
   /** Ağız kenarının gerçek eni (cm): katmanların ölçeği. */
   widthCm: number;
   rim: Rim;
+  /** Gövdenin fotoğraftaki sınırları. */
+  box?: { x0: number; x1: number; y0: number; y1: number };
+  /** Ön ağız kenarının üst çizgisi (fotoğraf pikseli, soldan sağa): içten takılan parça bunun arkasında kalır. */
+  lip?: [number, number][];
   /** Ters çevrilmiş çantanın tabandan fotoğrafı (alt.jpg) varsa tabanın sınırları. */
   under?: Under;
   /** Fotoğrafı hazır ip çeşitleri (aynı çerçeve, aynı ağız çizgisi). */
@@ -99,8 +104,20 @@ export interface AccessoryLayer {
   bags?: string[];
   /** Bu parça bu türlerin yerini de tutar (ör. kulplu/zincirli burs → kulp ve askı); birlikte takılmaz. */
   covers?: AccKind[];
+  /** Kilit, mıknatıs: çantanın dokusundan bir dilin ucunda gösterilir (tek başına ön yüzde durmaz). */
+  tongue?: boolean;
   /** Süs yerleşimi: varsayılan ağzın sol ucundan sarkar; "center": ön yüz ortası (etiket). */
   pin?: "center";
+  /** Takılabildiği yerler (mount.ts); ilki varsayılan. Yoksa yalnız fotoğraftaki yer. */
+  mounts?: Mount[];
+  /** Sert kulp: takılışa göre bükülmez. */
+  rigid?: boolean;
+  /** İçten takılırken ön kenarın arkasında kalan pay (katman boyuna oranı). */
+  hide?: number;
+  /** Uçta eğilmeyen kısım (kulp boyuna oranı); verilmezse 0,085. */
+  stiff?: number;
+  /** Yandan görünüş tarifi (sideView.ts). */
+  side?: string;
   /** Çantaya örgü şeritle bağlanır (ahşap halka gibi): deri, kumaş gövdelerde gösterilmez. */
   knit?: boolean;
   /**
@@ -366,6 +383,8 @@ export interface Scene {
   hex: string | null;
   /** Aksesuar renkleri (aksesuar id → hex); yoksa aksesuarın ilk rengi. */
   accHex?: Record<string, string>;
+  /** Müşterinin seçtiği takılışlar (aksesuar id → yer). */
+  mounts?: Record<string, Mount>;
 }
 
 export const SIZE = 1024;
@@ -399,6 +418,23 @@ function place(bag: BagPhoto, a: AccessoryLayer): Placed {
     w: a.box.w * s,
     h: a.box.h * s,
   };
+}
+
+const mountCache = new Map<string, Mounted | null>();
+
+/** Parçanın takılışı: müşterinin seçtiği (parçaya uygunsa), yoksa varsayılan. */
+export const mountOf = (a: AccessoryLayer, picked?: Record<string, Mount>): Mount => {
+  const own = picked?.[a.id];
+  return own && a.mounts?.includes(own) ? own : (a.mounts?.[0] ?? "on");
+};
+
+/** Etiket: üst ortada, ya da ön yüzün sağ/sol alt köşesinde. */
+function labelAt(bag: BagPhoto, p: Placed, mode: Mount): Placed {
+  if (mode !== "sag" && mode !== "sol") return p;
+  const span = bag.rim.right - bag.rim.left;
+  const x = mode === "sag" ? bag.rim.right - 0.17 * span : bag.rim.left + 0.17 * span;
+  const y = bag.rim.y + 0.72 * ((bag.box?.y1 ?? bag.rim.y + 0.7 * span) - bag.rim.y);
+  return { ...p, x: x - p.w / 2, y: y - p.h / 2 };
 }
 
 /** Taban, alttan görünümde tabanın sınırlarına oturur (en ve boy ayrı ölçeklenir). */
@@ -436,13 +472,49 @@ export async function renderScene(canvas: HTMLCanvasElement, scene: Scene): Prom
     .filter((a) => a.kind !== "BASE")
     .sort((a, b) => DRAW_ORDER.indexOf(a.kind) - DRAW_ORDER.indexOf(b.kind));
 
-  const [[photo, mask], layers] = await Promise.all([
+  const [[photo, mask], loaded] = await Promise.all([
     Promise.all([bagPhoto(bag, yarn), bagMask(bag, yarn)].map(loadImg)),
     Promise.all(accs.map((a) => loadAcc(a, scene.accHex))),
   ]);
 
   // Katmanlar fotoğrafın dışına taşarsa (uzun askı) çerçeve büyür, sonra kareye sığar.
   const placed = accs.map((a) => place(bag, a));
+  const lip = bag.lip;
+  /** Kulbun ya da askının uçları: süs oradan sarkar. */
+  let tips: Mounted["tips"];
+  const layers: Layers[] = loaded.map((src, i) => {
+    const a = accs[i];
+    const mode = mountOf(a, scene.mounts);
+    if (!lip) return src;
+    let hung: Mounted | null = null;
+    if (a.kind === "CHARM") {
+      if (a.pin === "center") placed[i] = labelAt(bag, placed[i], mode);
+      else {
+        // Ortadaki süs, kapak ya da kilit varsa onun alt ucundan sarkar.
+        const front = placed.findLast((_, k) => accs[k].kind === "LOCK" || accs[k].kind === "FLAP");
+        const middle: [number, number] | undefined = front && [front.x + front.w / 2, front.y + front.h * 0.97];
+        hung = hangCharm(src, placed[i], lip, mode === "sag" || mode === "orta" ? mode : "sol", tips, middle);
+      }
+    } else if (a.kind === "LOCK" && a.tongue) {
+      hung = addTongue(src, placed[i], photo, lip, bag.rim.y);
+    } else if (mode === "ic" || mode === "yan") {
+      const color = scene.accHex?.[a.id] ?? defaultAccColor(a)?.hex ?? "";
+      const key = `${bag.id}|${yarn}|${a.id}|${color}|${mode}`;
+      hung =
+        mountCache.get(key) ??
+        mountLayers({ mode, lip, strap: a.kind === "STRAP", rigid: !!a.rigid, hide: a.hide ?? 0.05, stiff: a.stiff, side: a.side, at: placed[i], src, photo, mask, size: SIZE });
+      if (mountCache.size > 24) mountCache.clear();
+      mountCache.set(key, hung);
+      tips = hung?.tips;
+    } else if (a.kind === "HANDLE" || a.kind === "STRAP") {
+      // önden takılı kulp: süs sol ve sağ ayağın ağız hizasından sarkar
+      const [l, r] = [placed[i].x + placed[i].w * 0.07, placed[i].x + placed[i].w * 0.93];
+      tips = [[l, lipAt(lip, l)], [r, lipAt(lip, r)]];
+    }
+    if (!hung) return src;
+    placed[i] = hung.at;
+    return hung.layers;
+  });
   let x0 = 0, y0 = 0, x1 = SIZE, y1 = SIZE;
   // Alttan görünüm sağa açılır: sahne küçülür, yer açılır.
   const UW = 440;
