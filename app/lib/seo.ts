@@ -2,18 +2,14 @@ import type { Metadata } from "next";
 import { BUSINESS } from "./legal";
 
 /** Sitenin asıl adresi; site haritası, paylaşım görseli ve arama ayarları bunu kullanır. */
-export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` // Vercel'e bağlı domain; yoksa …vercel.app
-  : "https://www.cantaveaksesuar.com";
+export const SITE_URL = "https://www.pnrcantatolye.com";
 
-/** Google taramasına açıklık. Önizleme yayınında betik, domain bağlanana kadar da vercel.app adresi kapatır. */
-export const SEARCHABLE: Metadata["robots"] = SITE_URL.endsWith(".vercel.app")
-  ? { index: false, follow: true }
-  : {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-    };
+/** Google taramasına açıklık. Önizleme yayınında betik kapatır. */
+export const SEARCHABLE: Metadata["robots"] = {
+  index: true,
+  follow: true,
+  googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+};
 
 /** Bir yolun iki dildeki karşılığı (path: "" ya da "/customizer"). */
 export const languagesOf = (path: string, base = "") => ({

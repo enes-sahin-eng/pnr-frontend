@@ -840,7 +840,7 @@ export default function PhotoStudio({ lang }: { lang: Lang }) {
 
           <div className="liste-alt">
             {tones.length > 0 && (
-              <div className="serit" role="group" aria-labelledby="parca-renk">
+              <div className="renk-serit" role="group" aria-labelledby="parca-renk">
                 <span id="parca-renk">{t("Rengi", "Colour")}</span>
                 <div>
                   {tones.map((c) => (

@@ -1944,14 +1944,14 @@
     min-height: 56px;
     font-size: 1.1rem;
   }
-  .serit {
+  .renk-serit {
     display: flex;
     align-items: center;
     gap: 0.6rem;
     min-width: 0;
     font-weight: 600;
   }
-  .serit > div {
+  .renk-serit > div {
     display: flex;
     min-width: 0;
     flex: 1;
