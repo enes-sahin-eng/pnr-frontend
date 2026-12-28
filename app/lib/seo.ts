@@ -66,7 +66,7 @@ export const pageMeta = (lang: string, path: string, title: string, description:
   ...shareCard(lang, path, title, description),
 });
 
-const STORE_ID = `${BUSINESS.storeUrl}/#store`;
+export const STORE_ID = `${BUSINESS.storeUrl}/#store`;
 
 /**
  * Google için kimlik kartı. İşletme tek: kaydın kimliği ana mağazanın sitesindekiyle aynıdır

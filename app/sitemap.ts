@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { POSTS } from "./lib/blog";
 import { languagesOf, SITE_URL } from "./lib/seo";
 
 /**
@@ -12,6 +13,9 @@ const PAGES = [
   { path: "", priority: 1, changed: "2026-12-28" },
   { path: "/customizer", priority: 0.8, changed: "2026-12-28" },
   { path: "/nasil-calisir", priority: 0.8, changed: "2026-12-28" },
+  { path: "/hakkimizda", priority: 0.8, changed: "2026-12-28" },
+  { path: "/blog", priority: 0.8, changed: POSTS.map((p) => p.updated).sort().at(-1)! },
+  ...POSTS.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changed: p.updated })),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

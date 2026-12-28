@@ -39,6 +39,8 @@ export default function Footer({ lang, categories }: { lang: string; categories:
               <li><Link href={`/${lang}/customizer`}>{tr ? "Tasarım Atölyesi" : "Design Workshop"}</Link></li>
               <li><Link href={`/${lang}/products`}>{tr ? "Tüm Ürünler" : "All Products"}</Link></li>
               <li><Link href={`/${lang}/nasil-calisir`}>{tr ? "Nasıl çalışır?" : "How it works"}</Link></li>
+              <li><Link href={`/${lang}/blog`}>{tr ? "Örgü çanta rehberi" : "Crochet bag guide"}</Link></li>
+              <li><Link href={`/${lang}/hakkimizda`}>{tr ? "Hakkımızda" : "About us"}</Link></li>
               <li><Link href={`/${lang}/cart`}>{tr ? "Sepet" : "Cart"}</Link></li>
               <li>
                 <a href={BUSINESS.storeUrl} target="_blank" rel="noopener">{tr ? "Ana mağazamız" : "Our main store"}</a>

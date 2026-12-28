@@ -828,6 +828,158 @@
     padding-inline: var(--kenar);
     margin-top: clamp(2rem, 4vw, 3.5rem);
   }
+  /* ---------- yazılar: blog ve hakkımızda ---------- */
+  .yazi > * {
+    max-width: 68ch;
+    margin-top: 1.15rem;
+    line-height: 1.7;
+  }
+  .yazi > h1 {
+    max-width: 18ch;
+    margin-top: 0;
+    line-height: 1.04;
+  }
+  .yazi > h2 {
+    margin-top: 3.5rem;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .yazi .yazi-kunye {
+    color: var(--color-soluk);
+  }
+  .yazi .yazi-giris {
+    font-size: 1.2rem;
+  }
+  .yazi > ul:not([class]),
+  .yazi > ol {
+    padding-left: 1.4rem;
+    list-style: disc;
+  }
+  .yazi > ol {
+    list-style: decimal;
+  }
+  .yazi > ul:not([class]) > li,
+  .yazi > ol > li {
+    margin-top: 0.6rem;
+  }
+  .yazi .yazi-kapak {
+    width: 100%;
+    max-width: 1100px;
+    height: auto;
+    margin-top: 2.5rem;
+    border-radius: var(--radius-yuzey);
+  }
+  .yazi .yazi-resimler {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 2rem clamp(0.9rem, 1.6vw, 1.6rem);
+    max-width: 1100px;
+    margin-top: 2rem;
+  }
+  .yazi-resimler li {
+    max-width: 30rem;
+  }
+  .yazi-resimler a,
+  .yazi-liste a {
+    display: grid;
+    line-height: 1.45;
+  }
+  .yazi-resimler img,
+  .yazi-liste img {
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.8rem;
+    border-radius: var(--radius-yuzey);
+  }
+  .yazi-resimler .alt-cizgi {
+    justify-self: start;
+    margin-top: 0.35rem;
+    color: var(--color-nar);
+  }
+  .yazi-ad {
+    font-weight: 600;
+  }
+  .yazi-not {
+    color: var(--color-soluk);
+  }
+  .yazi .yazi-cizim {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+    max-width: 1100px;
+    margin-top: 2rem;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border-radius: var(--radius-yuzey);
+    background: #fff;
+  }
+  .yazi > .yazi-cizim + * {
+    margin-top: 2rem;
+  }
+  .yazi-cizim svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .yazi-cizim ol {
+    display: grid;
+    gap: 0.7rem;
+    padding-left: 1.4rem;
+    list-style: decimal;
+    line-height: 1.45;
+  }
+  .yazi-cizim li::marker {
+    color: var(--color-nar);
+    font-weight: 600;
+  }
+  @media (max-width: 767px) {
+    .yazi .yazi-cizim {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .yazi .yazi-tablo {
+    max-width: 1100px;
+    overflow-x: auto;
+  }
+  .yazi-tablo table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .yazi-tablo th,
+  .yazi-tablo td {
+    padding: 0.7rem 1.2rem 0.7rem 0;
+    border-bottom: 1px solid var(--color-cizgi);
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  .yazi-tablo th {
+    font-weight: 600;
+  }
+  .yazi-tablo thead th {
+    color: var(--color-nar);
+  }
+  .yazi-liste {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.75rem clamp(1rem, 2vw, 2rem);
+  }
+  @media (max-width: 1023px) {
+    .yazi-liste {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .yazi-liste {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (hover: hover) {
+    .yazi-liste a:hover .ara-baslik {
+      color: var(--color-nar);
+    }
+  }
+
   .tezgah-magaza {
     margin-top: clamp(2rem, 4vw, 3.5rem);
     padding-inline: var(--kenar);

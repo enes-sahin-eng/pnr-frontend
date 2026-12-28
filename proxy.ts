@@ -21,7 +21,8 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = newPath;
   // Sorgu parametreleri (?page=2, ?category=...) yönlendirmede korunur.
-  return NextResponse.redirect(url);
+  // Kalıcı yönlendirme: arama motoru asıl adresi hemen bilsin. Geliştirmede tarayıcı bunu ezberlemesin.
+  return NextResponse.redirect(url, process.env.NODE_ENV === "production" ? 308 : 307);
 }
 
 export const config = {
