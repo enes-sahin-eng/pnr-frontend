@@ -828,6 +828,11 @@
     padding-inline: var(--kenar);
     margin-top: clamp(2rem, 4vw, 3.5rem);
   }
+  .tezgah-magaza {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+    padding-inline: var(--kenar);
+    color: var(--color-koyu);
+  }
   .tezgah .urun-foto {
     aspect-ratio: 3 / 4;
   }

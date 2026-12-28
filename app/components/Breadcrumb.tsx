@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { breadcrumbJsonLd } from "../lib/seo";
+import JsonLd from "./JsonLd";
 
 /** Üst sayfalara dönüş yolu; son öğe bulunulan sayfadır. */
 export default function Breadcrumb({ lang, items, here }: { lang: string; items: [href: string, label: string][]; here: string }) {
@@ -13,6 +15,7 @@ export default function Breadcrumb({ lang, items, here }: { lang: string; items:
         ))}
         <li aria-current="page" className="text-koyu">{here}</li>
       </ol>
+      <JsonLd data={breadcrumbJsonLd(items, here)} />
     </nav>
   );
 }

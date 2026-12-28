@@ -3,57 +3,36 @@ import { Instrument_Sans, Libre_Caslon_Display } from "next/font/google";
 import "../globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import JsonLd from "../components/JsonLd";
 import { getDictionary } from "../dictionaries/getDictionary";
 import { inLang } from "../lib/names";
 import { getFilledCategories } from "../lib/queries";
-import { SEARCHABLE, SITE_URL } from "../lib/seo";
+import { BUSINESS } from "../lib/legal";
+import { SEARCHABLE, shareCard, SITE_JSON_LD, SITE_NAME, SITE_URL } from "../lib/seo";
 
 // Türkçe harfler (ğ, ş, İ, ı) latin-ext dilimindedir.
 const metin = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin", "latin-ext"] });
 const baslik = Libre_Caslon_Display({ variable: "--font-caslon", subsets: ["latin", "latin-ext"], weight: "400" });
 
 const SEO = {
-  tr: {
-    locale: "tr_TR",
-    title: "PNR Çanta & Aksesuar | Çanta Aksesuarları ve Tasarım Atölyesi",
-    description:
-      "Çantanı atölyede kendin kur: kulp, askı, kilit, burs, taban ve süsleri çantanın üstünde dene, beğendiğin parçaları seç.",
-    share: "PNR Çanta | Kendi Tasarımını Hayata Geçir",
-    shareText: "Kulp, askı, kilit, burs, taban ve süsleri çantanın üstünde dene.",
-    imageAlt: "Tasarım Atölyesi'nde kurulmuş çantalar",
-  },
-  en: {
-    locale: "en_US",
-    title: "PNR Çanta & Aksesuar | Bag Accessories and Design Workshop",
-    description:
-      "Build your own bag in the workshop: try handles, straps, locks, frames, bases and charms on the bag and pick the parts you like.",
-    share: "PNR Çanta | Build Your Own Bag",
-    shareText: "Try handles, straps, locks, frames, bases and charms on the bag.",
-    imageAlt: "Bags built in the Design Workshop",
-  },
+  tr: "Çantanı atölyede kendin kur: kulp, askı, kilit, burs, taban ve süsleri çantanın üstünde dene, beğendiğin parçaları seç.",
+  en: "Build your own bag in the workshop: try handles, straps, locks, frames, bases and charms on the bag and pick the parts you like.",
 };
 
 // Asıl adres (canonical) burada verilmez: alt sayfalar devralır ve Google hepsini
 // ana sayfa sanır. Her sayfa kendi adresini lib/seo.ts ile söyler.
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  const t = lang === "en" ? SEO.en : SEO.tr;
+  const description = lang === "en" ? SEO.en : SEO.tr;
   return {
-    title: { default: t.title, template: "%s | PNR Çanta & Aksesuar" },
-    description: t.description,
-    authors: [{ name: "PNR Çanta & Aksesuar", url: SITE_URL }],
-    creator: "PNR Çanta & Aksesuar",
-    publisher: "PNR Çanta & Aksesuar",
+    title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+    description,
+    applicationName: SITE_NAME,
+    authors: [{ name: BUSINESS.tradeName, url: BUSINESS.storeUrl }],
+    creator: BUSINESS.tradeName,
+    publisher: BUSINESS.tradeName,
     metadataBase: new URL(SITE_URL),
-    openGraph: {
-      type: "website",
-      locale: t.locale,
-      siteName: "PNR Çanta & Aksesuar",
-      title: t.share,
-      description: t.shareText,
-      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: t.imageAlt }],
-    },
-    twitter: { card: "summary_large_image", title: t.share, description: t.shareText, images: ["/og-image.jpg"] },
+    ...shareCard(lang, null, SITE_NAME, description),
     robots: SEARCHABLE,
   };
 }
@@ -82,6 +61,7 @@ export default async function RootLayout({
       className={`${metin.variable} ${baslik.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <JsonLd data={SITE_JSON_LD} />
         <Navbar lang={lang} dict={dict.navbar} categories={categories} />
         {children}
         <Footer lang={lang} categories={categories} />

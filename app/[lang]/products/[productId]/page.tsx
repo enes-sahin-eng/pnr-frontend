@@ -6,6 +6,7 @@ import ProductPhoto from "@/app/components/ProductPhoto";
 import ProductGrid from "@/app/components/ProductGrid";
 import { BUSINESS } from "@/app/lib/legal";
 import { inLang } from "@/app/lib/names";
+import { shareCard } from "@/app/lib/seo";
 import { getProduct, getProducts } from "@/app/lib/queries";
 import { getDictionary } from "@/app/dictionaries/getDictionary";
 import { productImage } from "@/app/lib/image";
@@ -49,9 +50,9 @@ export const generateMetadata = async ({
     // Katalog IdeaSoft mağazasında da var; kopya içerik olmaması için bu
     // sayfalar indekslenmez. Sitenin indekslenen yüzü ana sayfa ve atölyedir.
     robots: { index: false, follow: true },
-    openGraph: {
-      images: [productImage(product.imageUrl, product.name, 800)],
-    },
+    ...shareCard(lang, `/products/${productId}`, product.name, product.description ?? dict.home.products.default_desc, [
+      { url: productImage(product.imageUrl, product.name, 800), alt: product.name },
+    ]),
     alternates: {
       canonical: `/${lang}/products/${productId}`,
       languages: {

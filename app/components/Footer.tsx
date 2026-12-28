@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BUSINESS } from "../lib/legal";
+import { SITE_NAME } from "../lib/seo";
 import WhatsappLink from "./WhatsappLink";
 
 type Shelf = { id: string | number; name: string; count: number };
@@ -37,9 +38,10 @@ export default function Footer({ lang, categories }: { lang: string; categories:
             <ul>
               <li><Link href={`/${lang}/customizer`}>{tr ? "Tasarım Atölyesi" : "Design Workshop"}</Link></li>
               <li><Link href={`/${lang}/products`}>{tr ? "Tüm Ürünler" : "All Products"}</Link></li>
+              <li><Link href={`/${lang}/nasil-calisir`}>{tr ? "Nasıl çalışır?" : "How it works"}</Link></li>
               <li><Link href={`/${lang}/cart`}>{tr ? "Sepet" : "Cart"}</Link></li>
               <li>
-                <a href={BUSINESS.storeUrl} target="_blank" rel="noopener noreferrer">{tr ? "Online mağaza" : "Online store"}</a>
+                <a href={BUSINESS.storeUrl} target="_blank" rel="noopener">{tr ? "Ana mağazamız" : "Our main store"}</a>
               </li>
             </ul>
           </nav>
@@ -58,13 +60,13 @@ export default function Footer({ lang, categories }: { lang: string; categories:
           <div className="alt-canta" aria-hidden>
             <div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/home/alt-canta.webp" alt="" loading="lazy" decoding="async" />
+              <img src="/home/alt-canta.webp" alt="" width={740} height={900} loading="lazy" decoding="async" />
             </div>
           </div>
         </div>
 
         <div className="alt-raf">
-          <p>© {new Date().getFullYear()} {BUSINESS.tradeName}</p>
+          <p>© {new Date().getFullYear()} <Link href={`/${lang}`}>{SITE_NAME}</Link></p>
           <Link href={`/${lang}/kvkk-aydinlatma`}>{tr ? "KVKK Aydınlatma Metni" : "Privacy Notice (KVKK)"}</Link>
           <Link href={`/${lang}/uyelik-sozlesmesi`}>{tr ? "Üyelik Sözleşmesi" : "Membership Terms"}</Link>
         </div>

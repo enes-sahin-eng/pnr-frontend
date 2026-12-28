@@ -8,8 +8,10 @@ import { homeCopy } from "../components/Home/copy";
 import { productImage } from "../lib/image";
 import { formatPrice } from "../lib/price";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { inLang } from "../lib/names";
-import { addressOf, STORE_JSON_LD } from "../lib/seo";
+import { BUSINESS } from "../lib/legal";
+import { pageMeta } from "../lib/seo";
 import { getProducts } from "../lib/queries";
 import type { Lang } from "../lib/types";
 import { workshopStats } from "../lib/workshopStats";
@@ -55,11 +57,18 @@ const KINDS: { kind: string; tr: string; en: string }[] = [
 ];
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  return { alternates: addressOf((await params).lang, "") };
+  const { lang } = await params;
+  return lang === "en"
+    ? pageMeta(lang, "", "Custom Bag Design: Handles, Straps, Locks and Colours",
+        "Design your own bag at PNR Çanta Atölyesi: choose the body, yarn, handle, strap and lock and see it on screen. Enter the workshop and send us your design.")
+    : pageMeta(lang, "", "Kişiye Özel Çanta Tasarımı: Kulp, Askı, Kilit, Renk",
+        "PNR Çanta Atölyesi'nde kendi çantanı tasarla: gövdeyi, ipi, kulpu, askıyı ve kilidi seç, sonucu ekranda gör. Hemen atölyeye gir, tasarımını bize gönder.");
 }
 
 export default async function Home({ params }: PageProps) {
   const { lang } = await params;
+  // "/olmayan.txt" gibi noktalı adresler dil yönlendirmesine girmez; ana sayfa sanılmasın.
+  if (!["tr", "en"].includes(lang)) notFound();
   const [stats, items] = await Promise.all([workshopStats(), getProducts()]);
   const products = items.map((p) => inLang(p, lang));
   const t = homeCopy(lang, {
@@ -88,7 +97,6 @@ export default async function Home({ params }: PageProps) {
 
   return (
     <main className="flex-1 w-full">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STORE_JSON_LD).replace(/</g, "\\u003c") }} />
       <Film lang={lang} t={t.film} />
 
       <section className="govdeler" aria-labelledby="govdeler">
@@ -176,6 +184,10 @@ export default async function Home({ params }: PageProps) {
               </li>
             ))}
           </ul>
+          <p className="tezgah-magaza">
+            {t.shop.store}{" "}
+            <a href={BUSINESS.storeUrl} target="_blank" rel="noopener" className="alt-cizgi">{BUSINESS.tradeName}</a>
+          </p>
         </section>
       )}
     </main>

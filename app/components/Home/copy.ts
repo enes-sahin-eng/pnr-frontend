@@ -41,7 +41,7 @@ const tr = {
     ],
     photoAlt: "Kırmızı masada ekru iple çanta ören eller",
   },
-  shop: { title: "Tezgâhtakiler", all: "Tüm ürünler" },
+  shop: { title: "Tezgâhtakiler", all: "Tüm ürünler", store: "Bütün çeşitler ana mağazamızda:" },
 };
 
 const en: typeof tr = {
@@ -84,7 +84,7 @@ const en: typeof tr = {
     ],
     photoAlt: "Hands crocheting an ecru bag on a red table",
   },
-  shop: { title: "On the counter", all: "All products" },
+  shop: { title: "On the counter", all: "All products", store: "Our full range is at our main store:" },
 };
 
 export type HomeCopy = typeof tr;

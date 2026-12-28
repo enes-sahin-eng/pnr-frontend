@@ -58,6 +58,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        // Aynı site iki adresten açılmasın: eski Vercel adresi asıl adrese gider. Dal önizlemeleri etkilenmez.
+        source: "/:path*",
+        has: [{ type: "host", value: "pnr-frontend.vercel.app" }],
+        destination: "https://www.pnrcantatolye.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       ...(PACKAGED
