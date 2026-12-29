@@ -81,7 +81,7 @@ export const SITE_JSON_LD = {
       "@id": STORE_ID,
       name: BUSINESS.tradeName,
       url: `${BUSINESS.storeUrl}/`,
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.webp` },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-kare.png`, width: 512, height: 512 },
       image: `${SITE_URL}/og-image.jpg`,
       priceRange: "₺₺",
       telephone: BUSINESS.phoneHref.replace("tel:", ""),
