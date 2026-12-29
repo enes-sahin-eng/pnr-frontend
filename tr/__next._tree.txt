@@ -9,4 +9,4 @@
 :HL["/pnr-frontend/home/m/kulp.webp","image",{"media":"(max-width: 700px)"}]
 :HL["/pnr-frontend/home/yumak.webp","image",{"media":"(min-width: 701px)"}]
 :HL["/pnr-frontend/home/m/yumak.webp","image",{"media":"(max-width: 700px)"}]
-0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"lang","param":{"type":"d","key":"tr","siblings":null},"prefetchHints":16,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"qKQRbHvra1ydQw0ltdZaJ"}
+0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"lang","param":{"type":"d","key":"tr","siblings":null},"prefetchHints":16,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"CrHn3YqvAScBxfptihDUx"}
